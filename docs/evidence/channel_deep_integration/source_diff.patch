@@ -1,0 +1,1967 @@
+--- snapshot/omnishim/docs/CHANNEL_DEEP_INTEGRATION.md
++++ current/omnishim/docs/CHANNEL_DEEP_INTEGRATION.md
+@@ -0,0 +1,183 @@
++# Fine-tuned Deep channel-model integration — task-3
++
++**Status:** adopted in moma_pipeline; G1–G4 validated within the scope stated
++below. Source is frozen throughout R002 smoke/train/select/test. Work dates:
++2026-11-13/14, Asia/Singapore. This is engineering equivalence/regression
++validation, not a new training or biological-analysis round.
++
++## Installed model and loading route
++
++- Weights: [dino_omnipose_channel_deep_r001_20261108_s20260904](<G:/python_code/Moma_cellPose/CPModels/models/dino_omnipose_channel_deep_r001_20261108_s20260904>),
++  **612,272,029 bytes**. Source and installed SHA-256 both
++  **ec4ec9e582cef7cc54fa1b479771973f916936708a09f6e62435a6cce2d36b89**.
++- [Model card](<G:/python_code/Moma_cellPose/CPModels/models/dino_omnipose_channel_deep_r001_20261108_s20260904.model_card.json>)
++  copied byte-identically beside the weights (8,744 bytes). Its historical
++  loader section is preserved, not rewritten: current library support is
++  documented here and in [MODELS](<MODELS.md>).
++- Architecture port: [dino_deep](<../src/omnishim/encoders/dino_deep.py>),
++  CPDINO ViT-L/16 ps8/pad4; normalized block6/12/18/24 token maps; four1024→128
++  projections, fusion, 128-channel dilated body (1/2/4/1, GN8/GELU), 3-plane
++  residual added to final-token tile. No runtime imports from research records.
++- Tensor-key identity: family **cellpose4_deep**, encoder
++  **cellpose_dino_deep**, decoder **omnipose**, nout3/tier1. The 30 refinement
++  tensors contain **1,711,363 parameters**. Strict CPU-fp32 load checks identical
++  keys/shapes and all loaded values; then the network moves to CUDA/BF16.
++  **404/404 tensors loaded**, no skipped tensors; no public DINOv3 file or network
++  required. Tested via Segmenter, direct OmniCellposeModel (reference wrapper)
++  and MoMaCellposeEngine.
++- Pre-change scan: CPModels recursive plus catalog F:/CPModels: 132 total files,
++  126 torch checkpoints +2 safetensors (4 metadata/size files skipped), no read
++  errors, **zero refine.* layouts**. Thus the unknown-refinement refusal does
++  not newly reject an existing deployed/catalog checkpoint.
++
++## G1 — full R001 equivalence (before default switch)
++
++All63 canonical test images and GT files SHA-256 verified; each stored reference
++TIFF verified against masks.sha256.csv. Library route:
++Segmenter.from_checkpoint(installed_weights,gpu=True), params30/0/0.4/15, GPU
++pinned to the RTX5090 UUID before torch import.
++
++| Measure | Result |
++|---|---:|
++| Identical int32 mask arrays (identical pixel-label bytes) | **63/63** |
++| Per-image AP50/AP90 vs stored reference | **1.0 /1.0 on every image** |
++| AP50/AP75/AP90 vs GT | 0.9987301587 /0.9987301587 /0.9711905428 |
++| TEST_MAP vs GT | **0.9895502867412146** |
++| Delta from published TEST_MAP | **0.0** |
++| Predicted /GT channel counts | 1587 /1589 |
++| Model load; total prediction time; mean/image | 4.10s;124.64s;1.98s |
++| Actual inference bsize (library, all63 run_net calls) | **384px** |
++| Actual reference DeepPredictor bsize (one verified image) | **384px** |
++
++Pass criteria: every AP50≥0.99 and TEST_MAP within±0.002 of0.98955: **PASS**.
++Reference-route one-image mask also exactly equals the stored mask. Training
++crops are256px; the earlier claim of256px inference tiles was incorrect.
++
++Evidence: [summary](<evidence/channel_deep_integration/g1_summary.json>),
++[all63 per-image AP50/AP90 rows](<evidence/channel_deep_integration/g1_per_image.csv>),
++[reference bsize](<evidence/channel_deep_integration/reference_bsize.json>),
++[script](<evidence/channel_deep_integration/g1_library.py>).
++
++## G2 — real MomaFOV object, channel detection and crop boxes
++
++Real first frames copied byte-identically to an allowed Moma_pipeline gate
++folder; source paths/hashes recorded. Executed the actual
++MomaFOV.detect_and_crop_channels(channel_mask_save=False), including real cell
++inference for cell-filled-channel selection. **No engine or params passed to
++the new MomaFOV**: it creates its own engine, passing{} as historically.
++
++The actual channel-eval call received30/0/0.4/15 with source
++family:cellpose4_deep. The rollback object had its engine's channel path changed
++to the legacy checkpoint before any resolution/load; it received{} unchanged
++(source explicit(empty)), exactly the pre-change own-engine path. This legacy
++path therefore uses stock Cellpose effective defaults (diameter=None/native
++scale, cellprob0, flow0.4, min_size15), **not** the CLI engine's60/1000 defaults.
++That pre-existing distinction is deliberately preserved.
++
++| Real FOV first frame | New boxes→filled | Legacy boxes→filled | New/legacy seconds | New-vs-legacy box L∞ median/max |
++|---|---:|---:|---:|---:|
++| SeqA_SpotDet/fov_0, bf_t_0 |25→10|25→10|10.70/7.31|1/3px (25 pairs)|
++| DataFromTiE/fov_0, t0 |27→5|27→5|9.10/6.76|2/5px (27 pairs)|
++
++On the first3 R001 test images, ran the same channel geometry/direction/border
++filtering method for the predicted mask and again with GT as the channel mask.
++Cell inference alone was replaced with two labels per crop to avoid introducing
++cell-fill exclusions into the geometry comparison. These three images are
++frames from one FOV, hence dependent examples, not independent replicates.
++
++| Image stem | Pred/GT boxes | IoU≥0.5 paired boxes | L∞ median/max |
++|---|---:|---:|---:|
++| fov_0_BF_t_5 |27/27|27|2/5px|
++| fov_0_bf_t_128 |24/25|24|2/5px|
++| fov_0_bf_t_131 |27/27|27|2/11px|
++
++One missing predicted channel on fov_0_bf_t_128 agrees with G1 (AP50=0.96 on GT).
++The11px outlier is reported, not hidden. Full crop coordinates, box-pair deltas,
++actual call kwargs, directions, hashes and run times:
++[G2 summary](<evidence/channel_deep_integration/g2_summary.json>) and
++[executed harness](<evidence/channel_deep_integration/g2.py>).
++No full time-series DT/export CLI was run in this integration gate.
++
++## G3 — legacy and test-suite regression
++
++Legacy checkpoint cellpose_sideGrooves_20250708-2 still loads through
++MoMaCellposeEngine as cellpose.models.CellposeModel, decoder cellpose. With no
++params it receives exactly60/0/0.4/1000 and predicts25 channels on the2048² SeqA
++frame (load2.48s, eval1.64s). Deep through the same manager predicts25 channels
++(load3.28s, eval3.29s) with30/0/0.4/15.
++
++Actual legacy masks on SeqA and TiE, each with the no-params60/1000 path and the
++own-engine{} path: **4/4 mask arrays byte-identical current vs snapshot**.
++Counts25/27 both paths. [Legacy parity](<evidence/channel_deep_integration/legacy_parity.json>)
++and [real loader evidence](<evidence/channel_deep_integration/g3_legacy.json>).
++
++| CPU suite | Current | Pre-change snapshot |
++|---|---:|---:|
++| omnishim tests/ (excluding tests/model_training) |**252passed,23skipped**,61.25s|237passed,23skipped,60.93s|
++| Moma_pipeline tests/ |**30passed**,6.29s|30passed,6.27s|
++| New deep CPU contract tests alone |**15passed**,4.38s|not present|
++
++All four suites exit0; no pre-existing failures. OMNISHIM_MODEL_DIRS empty,
++CUDA hidden, Qt offscreen:23 real-weight/research-training-dependent tests skip
++identically before/after. This is not a full checkpoint matrix inference run.
++JUnit XML/logs are in [the evidence folder](<evidence/channel_deep_integration/>).
++
++[Before](<evidence/channel_deep_integration/matrix_before.json>)/
++[after](<evidence/channel_deep_integration/matrix_after.json>) parameter matrices:
++legacy direct manager, rollback facade, explicit dict and{} paths all unchanged;
++only deep unspecified/empty paths gain matched defaults. Non-empty explicit dicts
++win unchanged for both families. Existing call-site audit: CLI fov/nd2 wrappers
++share add_dt_pipeline_args and pass no channel params; viewer is a cell
++re-segmentation widget with explicit diameter30/cellprob0/flow0.4 and no channel
++manager; MomaFOV{} behavior retained for legacy. No unreviewed channel60/1000
++hardcode remains in the facade.
++
++## G4 — lazy imports
++
++Fresh subprocess imports of moma_pipeline, moma_pipeline.models and
++moma_pipeline.models.engine each exit0 and import **no torch/cellpose modules**.
++Also checked defaults, omnishim.compat and omnishim.compat.moma: no forbidden
++heavy modules. [G4 evidence](<evidence/channel_deep_integration/g4.json>).
++
++## Rollback and changed files
++
++moma_pipeline DEFAULT_CHANNEL_MODEL_PATH points at the installed deep weights.
++CLI rollback: --channel_model_path <CPModels>/cellpose_sideGrooves_20250708-2.
++CLI engine recovers the old model and60/0/0.4/1000; the historical MomaFOV own
++engine{} path stays{} for a legacy path. Explicit non-empty params are unchanged.
++
++New/modified code: encoder port; checkpoint identity/strict loader; Omni model,
++Segmenter and CLI family handling; compat manager deep channel dispatch and
++params; Moma_pipeline defaults/engine/lazy export/CLI help and provenance print.
++No decoders, mask reconstruction, native adapters or training-path sources
++modified; nothing in tests/model_training edited. New
++[CPU tests](<../tests/test_deep_channel.py>) and updates to
++[MODELS](<MODELS.md>), [omnishim README](<../README.md>) and
++[moma_pipeline README](<G:/python_code/Moma_pipeline/README.md>).
++
++Full file list/line deltas and unified diff against snapshot_20261113:
++[diff JSON](<evidence/channel_deep_integration/source_diff.json>) and
++[patch](<evidence/channel_deep_integration/source_diff.patch>). Snapshot does not
++contain omnishim README.md, so its diff is not a reliable before/after baseline;
++only the deep-family paragraph was added in this task, not the whole README.
++Moma_pipeline gate copies/export logs remain under scripts_dev/integration_channel_gate.
++
++## Limitations and honest reconciliation
++
++**RNG caveat:** CPDINO skeleton construction is inside fork_rng, DeepRefiner
++construction is outside it, so refiner init advances caller CPU RNG. Earlier
++"entire caller RNG untouched" design/docstring wording was wrong; Lead accepted
++correction after the R002 source freeze, not during it. G1 masks are unaffected
++and all loaded weights match. See [known limitations](<evidence/channel_deep_integration/KNOWN_LIMITATIONS.md>).
++The module is inference-only. GPU masks were compared as int32 arrays, not newly
++serialized TIFF files. Two real first-frame FOV checks and dependent same-FOV
++GT examples do not establish generalization to new chips. Timings are descriptive
++and may share GPU with R002 training; no speed benchmark or significance claim.
++
++Superseded G2 harness attempt accidentally omitted legacy=True, so the first
++"legacy" result ran the new model too. It was detected from recorded model
++paths, corrected in the same harness, and all canonical G2 outputs overwritten
++by the correct run. No superseded numbers are used here. File read/edit tools
++hung intermittently; fallbacks used asserts/read-before-write and final scoped
++text diff. A broad checksum diff was cancelled because it inadvertently included
++large research weights; no data mutation resulted. No src edits after freeze.
+--- snapshot/omnishim/docs/MODELS.md
++++ current/omnishim/docs/MODELS.md
+@@ -107,6 +107,48 @@
+ listed but rejected with an explicit message - Cellpose 4 changed the architecture, so
+ they need retraining (or conversion) before they can be used here.
+ 
++## The Fine-tuned Deep family (`cellpose4_deep`)
++
++A checkpoint whose state dict carries an R004 refinement head (`refine.*`
++tensors: four 1024->128 token projections, a fusion block, a 128-channel
++dilated body and a 3-plane output conv) is not a plain Cellpose-4 network.
++cellpose's own loader is `strict=False` and would silently drop those tensors,
++so omnishim identifies the family from the **tensor keys** and loads it with its
++own encoder:
++
++```python
++from omnishim.checkpoints import detect_checkpoint
++from omnishim.catalog import find_model
++info = detect_checkpoint(str(find_model("dino_omnipose_channel_deep_r001_20261108_s20260904")))
++info.family     # 'cellpose4_deep'
++info.encoder    # 'cellpose_dino_deep'
++info.decoder    # 'omnipose'  (the marker buffer is present)
++info.extra["refiner"]  # {'nout': 3, 'token_dim': 1024, 'channels': 128,
++                       #  'capture_blocks': [6, 12, 18, 24], 'n_tensors': 30}
++```
++
++`cellpose_dino_deep` rebuilds the exact state-dict layout (a CPDINO ViT-L/16
++with patch stride 8 plus the `DeepRefiner`) **without** the 1.2 GB public DINOv3
++file and without network access, then loads every tensor strictly
++(`omnishim.checkpoints.load_deep_state_dict`): identical key sets, identical
++shapes, `strict=True`, every tensor verified equal afterwards, and the head must
++be trained (non-zero `refine.last`). A missing, unexpected or reshaped tensor, or
++any other `refine.*` layout, raises `CheckpointError` instead of loading a
++half-network. The forward pass is the evaluation branch of the training forward
++(no layer-dropout, patch projection read through `.data`), and the network is
++inference-only.
++
++`Segmenter.from_checkpoint`, `OmniCellposeModel(pretrained_model=...)` and
++`omnishim.compat.moma.MoMaCellposeEngine` all load it with the Omnipose decoder;
++on CUDA the network runs in BF16 like the published evaluator.
++
++Model-matched channel parameters: `MoMaCellposeEngine.eval_channel_params`
++resolves this family to diameter 30, cellprob_threshold 0, flow_threshold 0.4 and
++min_size 15; every other channel checkpoint keeps `DEFAULT_CHANNEL_PARAMS`
++(diameter 60, min_size 1000) when no parameters were passed. A non-empty explicit
++dict is used as-is and always wins. An empty dict gets matched defaults only for
++the deep family; legacy empty-dict paths retain the empty dict unchanged.
++
+ ## Choosing weights
+ 
+ | goal | use |
+@@ -115,7 +157,7 @@
+ | best long-cell / filament behaviour | `dino_omnipose_v3_*` (tier 1) |
+ | tier-2 (predicted dist/bd) | `*_omnipose_t2_*`, `*_omnipose_t21_*` |
+ | reproduce a cellpose-only baseline | `sam_cellpose_*`, `cellpose_cells_*` |
+-| detect microfluidic channels / side grooves | `SideGrooves_CPM_*`, `cellpose_sideGrooves_*` |
++| detect microfluidic channels / side grooves | `dino_omnipose_channel_deep_r001_20261108_s20260904` (default in moma_pipeline); legacy `cellpose_sideGrooves_*` for rollback |
+ 
+ `*_best` suffixes are training-time best-validation snapshots; they load identically.
+ 
+--- snapshot/omnishim/README.md
++++ current/omnishim/README.md
+@@ -0,0 +1,257 @@
++# omnishim
++
++Standalone 2-D cell segmentation for **native Cellpose 3 and Omnipose U-Nets** as
++well as **Cellpose 4** DINO/SAM networks, with a pluggable **encoder / decoder**
++architecture.
++
++`omnishim` was extracted from the Moma_cellPose mother-machine
++image pipeline so the segmentation machinery can be installed, tested and reused on
++its own. It keeps the exact import surface of the vendored copy it replaces
++(`omnishim.models`, `omnishim.flows`, `omnishim.masks`, ...), so an existing
++Moma_cellPose environment keeps working after an editable install.
++
++## Why
++
++A network trained on **Eikonal flows** puts its sinks on the medial axis instead of a
++single point per cell. Cellpose's heat-flow dynamics then fragment long filamentous
++bacteria. Omnipose reconstruction (hysteresis foreground, divergence rescaling,
++suppressed Euler integration, skeleton/DBSCAN clustering, flow-error QC) keeps them
++whole. Measured on labelled mother-machine crops in this environment:
++
++| encoder + decoder | masks matched | ground truth | recall |
++|---|---|---|---|
++| sam + **omnipose** | 31 | 31 | **1.000** |
++| dino + **omnipose** | 31 | 31 | **1.000** |
++| dino tier-2 + **omnipose** | 30 | 31 | 0.968 |
++| sam + cellpose (cellpose-trained weights) | 30 | 31 | 0.968 |
++| sam + **cellpose** (Eikonal weights) | 1 | 31 | 0.032 |
++
++The last row is the point: same weights, wrong decoder, almost everything lost.
++
++## Install
++
++```powershell
++# into the existing Moma_cellpose environment (cellpose 4.2.1.1 already there)
++G:\miniconda3\envs\Moma_cellpose\python.exe -m pip install -e . --no-build-isolation
++
++# or a normal install, for anyone who only wants the package
++python -m pip install .
++```
++
++Requirements: Python >= 3.10, `cellpose>=4.2` (with `dinov3` for the DINOv3
++backbone), `torch`, `numpy`, `scipy`, `scikit-image`, `fastremap`,
++`numba`. The viewer needs `napari` + `magicgui` + a Qt binding
++(`pip install "omnishim[viewer]"`).
++
++## Quick start
++
++```python
++from omnishim import Segmenter
++
++seg = Segmenter.from_checkpoint("sam_omnipose_dev_20260904_s20260904")
++out = seg.eval(image, diameter=30, flow_threshold=0.4, cellprob_threshold=0.0)
++masks = out.mask            # int32 label image, 0 = background
++aux = out.aux[0]            # reconstruction diagnostics: dist, bd, iscell, bounds
++```
++
++`Segmenter.from_checkpoint` reads the checkpoint and picks the encoder and decoder the
++weights were trained for: DINOv3 or SAM ViT-L backbone, Cellpose heat-flow or Omnipose
++Eikonal targets, tier-1 (3 output channels) or tier-2 (5 channels, adds `dist`/`bd`).
++It also loads native Cellpose 3 and Omnipose U-Nets, including fine-tuned weights:
++
++```python
++cp3 = Segmenter.from_checkpoint("baselines/cellpose3/bact_phase_cp3")
++omni = Segmenter.from_checkpoint("baselines/finetuned/omni_finetuned_r002_epoch250")
++masks = cp3.predict(image, diameter=30)   # native adapters are 2-D only
++```
++
++Native inference is 2-D; 3-D and stitching raise a clear error. Model names are
++resolved against the catalog, and a missing absolute path is never retried as a
++basename elsewhere.
++
++### Find the weights
++
++The catalog discovers checkpoints in `OMNISHIM_MODEL_DIRS` (`os.pathsep`-separated),
++then `~/.omnishim/config.toml`, then conventional folders such as `./CPModels`:
++
++```powershell
++$env:OMNISHIM_MODEL_DIRS = "G:\python_code\Moma_cellPose\CPModels"
++omnishim models add-dir "G:\python_code\Moma_cellPose\CPModels"   # persist it
++omnishim models list --inspect
++omnishim info sam_omnipose_dev_20260904_s20260904
++```
++
++```text
++name                                          family     encoder            decoder            nout tier
++sam_omnipose_dev_20260904_s20260904           cellpose4  cellpose_sam       omnipose              3    1
++dino_omnipose_v3_20260912_s20260904           cellpose4  cellpose_dino_vitl omnipose              3    1
++dino_omnipose_t2_dev_20260905_...             cellpose4  cellpose_dino_vitl omnipose              5    3
++sam_cellpose_dev_20260904_...                 cellpose4  cellpose_sam       cellpose              3    -
++baselines/cellpose3/bact_phase_cp3           cellpose3       unet_cellpose3     cellpose3_native      3    -
++baselines/omnipose/bact_phase_omnitorch_0     omnipose        unet_omnipose      omnipose_native       4    -
++```
++
++A checkpoint carrying an R004 refinement head (`refine.*` tensors) is
++reported as family `cellpose4_deep` and loaded by the `cellpose_dino_deep`
++encoder, which rebuilds the DeepRefiner skeleton from the key layout and loads
++every tensor strictly (no public DINOv3 file, no network). Its evaluation
++parameters are matched to the model (diameter 30, min_size 15) rather than the
++legacy channel defaults. See [docs/MODELS.md](docs/MODELS.md).
++
++Native baselines live up to three levels below the model root
++(`baselines/cellpose3/`, `baselines/omnipose/`, `baselines/finetuned/`). Their
++U-Net family comes from the checkpoint or an explicit name convention, never from
++file size. `omnishim models list --inspect` shows the exact metadata.
++
++See [docs/native_models.md](docs/native_models.md) for the complete family matrix,
++paths vs. catalog names, shared parameters and current parity limitations.
++
++## The encode/decode framework
++
++```text
++image -> [ encoder ] -> planes (flow_y, flow_x, cellprob [, dist, bd])
++                     -> [ decoder ] -> instance mask
++```
++
++Swap either half without touching the other:
++
++```python
++from omnishim import Segmenter
++
++Segmenter.from_checkpoint(path, decoder="omnipose")   # Eikonal reconstruction
++Segmenter.from_checkpoint(path, decoder="cellpose")   # heat-flow dynamics
++Segmenter.from_checkpoint(path, encoder="cellpose_dino_vitl")
++Segmenter.from_checkpoint(path, nout=5)               # rebuild a tier-2 head
++```
++
++List what is registered:
++
++```powershell
++omnishim encoders
++omnishim decoders
++```
++
++### Adding an encoder
++
++```python
++from omnishim.core.registry import encoders
++from omnishim.encoders.base import Encoder
++
++@encoders.register("my_backbone", family="cellpose", backbone="sam_vitl")
++class MyEncoder(Encoder):
++    bsize = 256
++
++    def build(self):
++        net = MyNet(nout=self.nout)
++        return net.to(self.device)
++```
++
++`split_output()` defaults to the Cellpose-4 layout (`[-3:-1]` = flows,
++`[-1]` = cellprob, `[0:2]` = bd/dist for nout >= 5); override it if your network
++orders channels differently.
++
++### Adding a decoder
++
++```python
++from omnishim.core.registry import decoders
++from omnishim.decoders.base import Decoder
++
++@decoders.register("watershed", family="omnipose", tiers=(1,))
++class WatershedDecoder(Decoder):
++    def reconstruct(self, planes, ctx):   # planes: flows/cellprob/[dist,bd]
++        ...                               # ctx: thresholds, niter, sizes, device
++        return DecoderOutput(masks=masks)
++```
++
++Third-party packages can also expose components through the `omnishim.encoders` and
++`omnishim.decoders` entry-point groups (entry-point name = component name).
++
++## Viewer
++
++![The omnishim napari viewer with dino_omnipose_v3 masks on a 2048 x 2048 agar-pad image](docs/images/viewer.png)
++
++*`dino_omnipose_v3` (DINOv3 encoder + Omnipose decoder) on an agar-pad image: 100 objects in about 3 s on GPU.*
++
++```powershell
++omnishim-viewer --images-dir G:\path\to\images --models-dir G:\path\to\CPModels
++# or
++omnishim viewer
++```
++
++A napari application: browse an image folder, edit masks with the paint tool, save
++them as `<stem>_masks.tif`, and segment the current image with any checkpoint in the
++catalog. The engine selector offers `Auto`, `cellpose`, `omnipose`,
++`cellpose3_native` and `omnipose_native`; Auto follows checkpoint metadata. Load and
++inference failures are shown instead of silently swapping in another model.
++
++`--model NAME_OR_PATH` preselects a catalog entry or an external checkpoint, and
++`--diameter`, `--cellprob-threshold`, `--flow-threshold` and `--niter` set the
++shared inference parameters (`--niter 0` = automatic). Keys: `n` new mask, `r` run
++model, `s` save, arrow keys browse.
++
++## Command line
++
++```text
++omnishim models list [--dir DIR] [--inspect] [--json]
++omnishim models add-dir DIR
++omnishim models dirs
++omnishim info CHECKPOINT
++omnishim encoders | decoders
++omnishim predict IMAGE -m MODEL [-o mask.tif] [--decoder auto|omnipose|cellpose]
++                 [--diameter D] [--cellprob-threshold T] [--flow-threshold T] [--niter N] [--cpu]
++omnishim viewer [--images-dir DIR] [--models-dir DIR] [--model NAME] [--engine ENGINE]
++omnishim data manifest DIR -o all.csv [--split 0.8 0.1 0.1] [--hash]
++omnishim data verify MANIFEST
++omnishim train --family FAMILY --train SOURCE --out DIR [--weights W] [--valid SOURCE]
++omnishim train --list-families
++omnishim select RUN_DIR --valid SOURCE
++```
++
++`omnishim --help` and each subcommand's `--help` describe the choices. Errors are
++reported without a traceback and with a nonzero exit status. `--gpu` on `predict`
++is a historical boolean (`1` = CUDA, `0` = CPU), not a device index; use
++`CUDA_VISIBLE_DEVICES` to choose a physical GPU.
++
++## Using it from Moma_cellPose
++
++The package keeps the vendored import surface, so Moma_cellPose code that does
++`from omnishim.models import OmniCellposeModel` or
++`from omnishim.flows import masks_to_flows` resolves against the installed package.
++`omnishim.compat.MoMaCellposeEngine` additionally reproduces the model-management half
++of `MoMa_CPM` (`load_models` / `release_models` / `eval_images` /
++`describe_models`). See [docs/MOMA_COMPAT.md](docs/MOMA_COMPAT.md).
++
++Note: a local `omnishim/` folder inside the Moma_cellPose repository shadows the
++installed package while you run from that repository root - that is normal Python
++path order, not a bug.
++
++## Documentation
++
++- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - module map, data flow, design notes
++- [docs/MODELS.md](docs/MODELS.md) - checkpoint format, catalog, which weights do what
++- [docs/MOMA_COMPAT.md](docs/MOMA_COMPAT.md) - drop-in usage inside Moma_cellPose
++- [docs/PORT_SPEC.md](docs/PORT_SPEC.md) - the internal interface contract the port was built against
++- [docs/native_models.md](docs/native_models.md) - native CP3/Omnipose and CP4 usage, training CLI, verification and limitations
++
++## Tests
++
++```powershell
++cd G:\python_code\omnishim
++G:\miniconda3\envs\Moma_cellpose\python.exe -m pytest tests -q
++# real checkpoints (slow, GPU or CPU):
++$env:OMNISHIM_MODEL_DIRS = "G:\python_code\Moma_cellPose\CPModels"
++G:\miniconda3\envs\Moma_cellpose\python.exe -m pytest tests -q -m weights
++# headless native/CP4 viewer inference matrix (defaults to CPU):
++G:\miniconda3\envs\Moma_cellpose\python.exe -m pytest tests/integration/test_native_viewer.py -q -s
++```
++
++Markers: `slow`, `gpu`, `weights` (needs `OMNISHIM_MODEL_DIRS`),
++`viewer` (needs napari). The default selection is CPU-only and offline.
++
++## Credits and license
++
++BSD 3-Clause. The Eikonal flow machinery is adapted from
++[Omnipose](https://github.com/kevinjohncutler/omnipose) (Kevin J. Cutler and
++contributors). Networks, tile inference, checkpoint format and the model zoo come
++from [Cellpose](https://github.com/MouseLand/cellpose) (Stringer et al.), with the
++DINOv3 backbone from Meta AI.
+--- snapshot/omnishim/src/omnishim/checkpoints.py
++++ current/omnishim/src/omnishim/checkpoints.py
+@@ -1,7 +1,7 @@
+ """omnishim.checkpoints - Cellpose-4 checkpoint introspection and network building.
+ 
+ A checkpoint is a plain torch state dict saved by cellpose 4 (or by
+-omnishim.models.build_net). Three facts are needed to load one correctly:
++omnishim.models.build_net). Four facts are needed to load one correctly:
+ 
+ * nout      = W2.shape[0] // ps**2, where W2 is the fixed pixel-shuffle matrix
+               (3 channels for a plain cellpose/tier-1 head, 5 for a tier-2
+@@ -9,7 +9,11 @@
+ * backbone  = DINOv3 (encoder.cls_token present) or SAM ViT-L otherwise,
+ * decoder   = which flow targets the weights were trained on. Omnipose
+               (Eikonal) checkpoints carry a marker buffer, which survives
+-              net.save_model/load_state_dict and is ignored by stock cellpose.
++              net.save_model/load_state_dict and is ignored by stock cellpose,
++* head      = plain readout, or the R004 DeepRefiner ("finetune_deep"). The
++              latter is recognized from its refine.* tensors and needs the
++              cellpose_dino_deep encoder plus a strict load: cellpose's own
++              loader is strict=False and would drop the trained refinement.
+ 
+ Cellpose 3 and Omnipose U-Nets have no W2 and are told apart by their output head and stored
+ diameters; they load through omnishim.native. Anything else is rejected here with a clear message
+@@ -25,12 +29,17 @@
+ import torch
+ 
+ from .core.errors import CheckpointError, ModelNotFoundError
+-from .core.types import TIER2_CHANNELS, ModelInfo
++from .core.types import CELLPOSE4_FAMILIES, DEEP_FAMILY, TIER2_CHANNELS, ModelInfo
+ 
+ logger = logging.getLogger("omnishim.checkpoints")
+ 
+ #: Marker buffer embedded in omni-trained checkpoints (value = tier).
+ OMNI_MARKER_KEY = "omni_reconstruction"
++
++#: Encoder registry key of the DeepRefiner family (see omnishim.encoders.dino_deep).
++DEEP_ENCODER = "cellpose_dino_deep"
++#: Parameter-name prefix of the R004 refinement head.
++DEEP_REFINE_PREFIX = "refine."
+ 
+ #: Cellpose >= 4.2 exposes CPSAM/CPDINO in cellpose.vit; 4.0.x had only
+ #: cellpose.vit_sam.Transformer (CPSAM).
+@@ -94,6 +103,81 @@
+ def is_cellpose4_state(state: Dict[str, torch.Tensor]) -> bool:
+     """True when the state dict matches the Cellpose-4 CPSAM/CPDINO layout."""
+     return "W2" in state and any(k.startswith("encoder.") for k in state)
++
++
++def has_refine_tensors(state: Dict[str, torch.Tensor]) -> bool:
++    """True when the state dict carries an R004 refinement head (refine.* params)."""
++    return any(str(k).startswith(DEEP_REFINE_PREFIX) for k in state)
++
++
++def is_deep_checkpoint(path: str) -> bool:
++    """True when a file is a DeepRefiner checkpoint (key probe; never raises).
++
++    Cheap on the modern torch.save format (mmap), and no network/file access
++    beyond the checkpoint itself.
++    """
++    try:
++        state = load_state_dict(path)
++    except Exception as exc:  # unreadable file: let the real loader report it
++        logger.debug("could not probe %s for refine tensors: %s", path, exc)
++        return False
++    return has_refine_tensors(state)
++
++
++def omni_flags_from_state(state: Dict[str, torch.Tensor], path: str,
++                          nout: int) -> Tuple[bool, Optional[int]]:
++    """(is_omni, tier) exactly as the Cellpose-4 branch of detect_checkpoint is rules."""
++    tagged = OMNI_MARKER_KEY in state
++    is_omni = tagged
++    tier: Optional[int] = None
++    if tagged:
++        try:
++            tier = int(state[OMNI_MARKER_KEY].reshape(-1)[0].item())
++        except Exception:  # pragma: no cover - malformed marker
++            tier = None
++    if not is_omni and "omni" in os.path.basename(path).lower():
++        # filename fallback for omni checkpoints saved before the marker existed
++        is_omni = True
++        tier = (nout - 2) if nout > 3 else 1
++    if nout > 3 and not is_omni:
++        # a >3-channel head only makes sense with omnipose auxiliary channels
++        is_omni = True
++        tier = nout - 2
++    if is_omni and tier is None:
++        tier = max(1, nout - 2)
++    return bool(is_omni), tier
++
++
++def deep_info_from_state(state: Dict[str, torch.Tensor], path: str) -> Optional[ModelInfo]:
++    """Identity of a DeepRefiner (R004 finetune_deep) checkpoint, else None.
++
++    The family is recognized from the tensor keys only. A refine.* layout that
++    is not the supported one raises instead of being dropped by a tolerant
++    loader, so an unknown refinement head can never pass as a plain network.
++    """
++    from .encoders.dino_deep import deep_state_problems, refine_layout
++
++    if not has_refine_tensors(state):
++        return None
++    problems = deep_state_problems(state, path=path)
++    if problems is not None:
++        raise CheckpointError(problems)
++    layout = refine_layout(state, path=path) or {}
++    nout = int(layout.get("nout", 3))
++    is_omni, tier = omni_flags_from_state(state, path, nout)
++    extra: Dict[str, Any] = {
++        "channels": list((TIER2_CHANNELS if nout >= 5 else ("flow_y", "flow_x", "cellprob"))),
++        "refiner": layout,
++        "refiner_parameters": int(sum(
++            int(torch.as_tensor(v).numel()) for k, v in state.items()
++            if str(k).startswith(DEEP_REFINE_PREFIX))),
++        "architecture": "cellpose4 dino_vitl + R004 DeepRefiner (finetune_deep)",
++    }
++    return ModelInfo(path=path, name=os.path.basename(path), family=DEEP_FAMILY,
++                     backbone="dino_vitl", nout=nout, tier=tier, is_omni=is_omni,
++                     tagged=OMNI_MARKER_KEY in state, encoder=DEEP_ENCODER,
++                     decoder="omnipose" if is_omni else "cellpose",
++                     size_bytes=os.path.getsize(path), extra=extra)
+ 
+ 
+ def unet_info_from_state(state: Dict[str, torch.Tensor], path: str) -> Optional[ModelInfo]:
+@@ -157,25 +241,12 @@
+         raise CheckpointError(
+             f"{path} is not a Cellpose-4 checkpoint (no W2/encoder weights) and not a "
+             "Cellpose 3 or Omnipose U-Net.")
++    deep = deep_info_from_state(state, path)
++    if deep is not None:
++        return deep
+     nout = nout_from_state(state) or 3
+     tagged = OMNI_MARKER_KEY in state
+-    is_omni = tagged
+-    tier: Optional[int] = None
+-    if tagged:
+-        try:
+-            tier = int(state[OMNI_MARKER_KEY].reshape(-1)[0].item())
+-        except Exception:  # pragma: no cover - malformed marker
+-            tier = None
+-    if not is_omni and "omni" in os.path.basename(path).lower():
+-        # filename fallback for omni checkpoints saved before the marker existed
+-        is_omni = True
+-        tier = (nout - 2) if nout > 3 else 1
+-    if nout > 3 and not is_omni:
+-        # a >3-channel head only makes sense with omnipose auxiliary channels
+-        is_omni = True
+-        tier = nout - 2
+-    if is_omni and tier is None:
+-        tier = max(1, nout - 2)
++    is_omni, tier = omni_flags_from_state(state, path, nout)
+     backbone = backbone_from_state(state)
+     return ModelInfo(
+         path=path,
+@@ -246,9 +317,91 @@
+     own = net.state_dict()
+     skipped = [k for k, v in state.items()
+                if k not in own or own[k].shape != v.shape]
++    refinement = [k for k in skipped if str(k).startswith(DEEP_REFINE_PREFIX)]
++    if refinement:
++        raise CheckpointError(
++            f"{path}: this checkpoint carries a refinement head ({refinement[0]}, "
++            f"{len(refinement)} tensors) that the network being built does not have. "
++            f"Loading it here would silently drop the trained head; use the "
++            f"{DEEP_ENCODER!r} encoder (or Segmenter.from_checkpoint, which selects it).")
+     state = {k: v for k, v in state.items() if k not in skipped}
+     net.load_state_dict(state, strict=False)
+     return skipped
++
++
++def load_deep_state_dict(net: torch.nn.Module, state: Dict[str, torch.Tensor],
++                         *, path: str = "", verify: bool = True) -> Dict[str, Any]:
++    """Load every tensor of a DeepRefiner checkpoint into net, or raise.
++
++    A deep checkpoint is not a superset of a plain network: the refinement head
++    is part of the forward pass, so tolerating a mismatch would produce wrong
++    masks instead of an error. This loader therefore requires
++
++    * identical key sets (missing and unexpected keys both fail),
++    * identical shapes,
++    * strict=True loading,
++    * every tensor equal to the stored value afterwards, and
++    * a *trained* head (refine.last is not the zero initialization and at least
++      one refine tensor differs from a freshly initialized one).
++
++    Parameters
++    ----------
++    net:
++        Rebuilt DeepRefiner network (fp32 skeleton from the encoder).
++    state:
++        State dict read from the checkpoint.
++    path:
++        Source path, used in error messages only.
++    verify:
++        Compare every loaded tensor with the checkpoint afterwards (default).
++    """
++    where = path or "<state dict>"
++    if not isinstance(state, dict) or not state:
++        raise CheckpointError(f"{where}: not a state dict")
++    keys = list(state.keys())
++    if keys and str(keys[0])[:7] == "module.":
++        state = {str(k)[7:]: v for k, v in state.items()}
++    for key, value in state.items():
++        if not torch.is_tensor(value):
++            raise CheckpointError(f"{where}: {key} is not a tensor ({type(value).__name__})")
++    own = net.state_dict()
++    missing = sorted(set(own) - set(state))
++    unexpected = sorted(set(state) - set(own))
++    if missing or unexpected:
++        raise CheckpointError(
++            f"{where}: checkpoint does not fit the DeepRefiner network "
++            f"(missing={missing[:6]}, unexpected={unexpected[:6]})")
++    wrong = sorted(k for k, v in own.items() if tuple(state[k].shape) != tuple(v.shape))
++    if wrong:
++        raise CheckpointError(
++            f"{where}: shape mismatch: "
++            + ", ".join(f"{k}{tuple(state[k].shape)}!={tuple(own[k].shape)}" for k in wrong[:6]))
++    # remembered before the load so an untrained head can be spotted
++    fresh = {k: v.detach().cpu().clone() for k, v in own.items()
++             if str(k).startswith(DEEP_REFINE_PREFIX)}
++    net.load_state_dict({str(k): v for k, v in state.items()}, strict=True)
++    after = net.state_dict()
++    changed = 0
++    for key, value in state.items():
++        loaded = after[str(key)]
++        if verify and not torch.equal(loaded.detach().cpu().to(value.dtype).float(),
++                                      value.detach().cpu().float()):
++            raise CheckpointError(f"{where}: tensor did not load exactly: {key}")
++        if str(key) in fresh:
++            changed += int(not torch.equal(fresh[str(key)].to(loaded.dtype), loaded.detach().cpu()))
++    last = after.get(DEEP_REFINE_PREFIX + "last.weight")
++    if last is None:
++        raise CheckpointError(f"{where}: no refinement output layer after loading")
++    if not bool(torch.count_nonzero(last.detach())):
++        raise CheckpointError(
++            f"{where}: refine.last.weight is still the zero initialization, so this is "
++            "not a trained Fine-tuned Deep checkpoint")
++    if fresh and not changed:
++        raise CheckpointError(
++            f"{where}: every refinement tensor equals a freshly initialized head")
++    return {"path": os.fspath(path) if path else "", "n_tensors": len(state),
++            "n_refine": len(fresh), "n_refine_changed_from_init": changed,
++            "strict": True, "verified_equal": bool(verify)}
+ 
+ 
+ def encoder_key_for_backbone(backbone: str) -> str:
+@@ -334,10 +487,13 @@
+ 
+ 
+ __all__ = [
+-    "BACKBONE_ENCODERS", "CP_NEW_API", "OMNI_MARKER_KEY", "TIER2_CHANNELS",
++    "BACKBONE_ENCODERS", "CELLPOSE4_FAMILIES", "CP_NEW_API", "DEEP_ENCODER",
++    "DEEP_FAMILY", "DEEP_REFINE_PREFIX", "OMNI_MARKER_KEY", "TIER2_CHANNELS",
+     "CheckpointError", "ModelNotFoundError",
+-    "backbone_from_state", "build_net", "describe_checkpoint", "detect_checkpoint",
+-    "encoder_key_for_backbone", "inspect_checkpoint", "is_cellpose4_state",
+-    "load_backbone_into_net", "load_state_dict", "nout_from_state",
+-    "resolve_model_path", "save_checkpoint", "tag_checkpoint",
++    "backbone_from_state", "build_net", "deep_info_from_state", "describe_checkpoint",
++    "detect_checkpoint", "encoder_key_for_backbone", "has_refine_tensors",
++    "inspect_checkpoint", "is_cellpose4_state", "is_deep_checkpoint",
++    "load_backbone_into_net", "load_deep_state_dict", "load_state_dict",
++    "nout_from_state", "omni_flags_from_state", "resolve_model_path",
++    "save_checkpoint", "tag_checkpoint",
+ ]
+--- snapshot/omnishim/src/omnishim/cli.py
++++ current/omnishim/src/omnishim/cli.py
+@@ -54,7 +54,7 @@
+     path = find_model(args.checkpoint)
+     info = inspect_checkpoint(str(path))
+     print(json.dumps(info.as_dict(), indent=2))
+-    return 0 if info.family in ("cellpose4", "cellpose3", "omnipose") else 1
++    return 0 if info.family in ("cellpose4", "cellpose4_deep", "cellpose3", "omnipose") else 1
+ 
+ 
+ def _cmd_registry(args: argparse.Namespace, kind: str) -> int:
+--- snapshot/omnishim/src/omnishim/compat/moma.py
++++ current/omnishim/src/omnishim/compat/moma.py
+@@ -24,10 +24,10 @@
+ import sys
+ import threading
+ import time
+-from typing import Any, Dict, Optional
++from typing import Any, Dict, Optional, Tuple
+ 
+ from ..core.errors import ModelNotFoundError
+-from ..core.types import ModelInfo
++from ..core.types import DEEP_FAMILY, ModelInfo
+ from .engines import ENGINE_DECODERS, is_omnishim_model, normalize_engine, resolve_engine
+ 
+ logger = logging.getLogger("omnishim.compat.moma")
+@@ -42,6 +42,19 @@
+                                        "flow_threshold": 0.4, "niter": None}
+ DEFAULT_CHANNEL_PARAMS: Dict[str, Any] = {"diameter": 60, "cellprob_threshold": 0,
+                                           "flow_threshold": 0.4, "min_size": 1000}
++
++#: Channel-model eval parameters matched to a model family.
++#:
++#: Keyed by the family the checkpoint's tensors declare (omnishim.checkpoints),
++#: never by file name. Only the Fine-tuned Deep channel model has an entry: it
++#: was trained and evaluated at the native scale (diameter 30, min_size 15),
++#: where the legacy channel model uses diameter 60 / min_size 1000. Every family
++#: without an entry - including the legacy cellpose channel model - keeps
++#: DEFAULT_CHANNEL_PARAMS unchanged.
++CHANNEL_PARAMS_BY_FAMILY: Dict[str, Dict[str, Any]] = {
++    DEEP_FAMILY: {"diameter": 30.0, "cellprob_threshold": 0.0,
++                  "flow_threshold": 0.4, "min_size": 15},
++}
+ 
+ 
+ def get_time_now(format: Optional[str] = None) -> str:
+@@ -64,6 +77,58 @@
+         if "omni_niter" not in eval_params and generic_niter is not None:
+             eval_params["omni_niter"] = generic_niter
+     return eval_params
++
++
++def channel_params_for(path_or_name: Any) -> Tuple[Dict[str, Any], str]:
++    """Model-matched channel eval params and where they came from.
++
++    Returns
++    -------
++    (params, source)
++        params is a fresh dict (callers may mutate it). source is
++        "family:<ModelInfo.family>" when a family table entry matched, "legacy"
++        for every other checkpoint, and "legacy(uninspected: <Exception>)"
++        when the file could not be inspected at all.
++
++    Only the Fine-tuned Deep family is matched; every other channel model keeps
++    the historical DEFAULT_CHANNEL_PARAMS.
++    """
++    from ..checkpoints import inspect_checkpoint
++
++    raw = os.fspath(path_or_name) if path_or_name is not None else ""
++    path = raw
++    if path and not os.path.isfile(path):
++        found = find_default_model(path)      # catalog name -> path
++        path = str(found) if found else ""
++    if not path or not os.path.isfile(path):
++        return dict(DEFAULT_CHANNEL_PARAMS), "legacy"
++    try:
++        info = inspect_checkpoint(path)
++    except Exception as exc:  # inspect_checkpoint does not raise, but stay safe
++        logger.info("channel params: could not inspect %s (%s)", path, exc)
++        return dict(DEFAULT_CHANNEL_PARAMS), f"legacy(uninspected: {type(exc).__name__})"
++    family = str(info.family or "")
++    matched = CHANNEL_PARAMS_BY_FAMILY.get(family)
++    if matched is not None:
++        return dict(matched), f"family:{family}"
++    return dict(DEFAULT_CHANNEL_PARAMS), "legacy"
++
++
++def channel_model_family(path_or_name: Any) -> str:
++    """ModelInfo.family of a channel checkpoint ('' when it cannot be read)."""
++    from ..checkpoints import inspect_checkpoint
++
++    raw = os.fspath(path_or_name) if path_or_name is not None else ""
++    path = raw
++    if path and not os.path.isfile(path):
++        found = find_default_model(path)
++        path = str(found) if found else ""
++    if not path or not os.path.isfile(path):
++        return ""
++    try:
++        return str(inspect_checkpoint(path).family or "")
++    except Exception:
++        return ""
+ 
+ 
+ def find_default_model(name: str) -> Optional[str]:
+@@ -152,9 +217,14 @@
+         self._cell_eval_lock = threading.Lock()
+         self.eval_cell_params = (dict(DEFAULT_CELL_PARAMS) if cell_model_params is None
+                                  else cell_model_params)
+-        self.eval_channel_params = (dict(DEFAULT_CHANNEL_PARAMS)
+-                                    if channel_model_params is None
+-                                    else channel_model_params)
++        #: Explicit channel params win forever; None means "resolve from the
++        #: channel checkpoint the first time they are needed" (see the
++        #: eval_channel_params property).
++        self._channel_params_override: Optional[Dict[str, Any]] = (
++            None if channel_model_params is None else channel_model_params)
++        self._channel_params_cache: Optional[Tuple[str, Dict[str, Any], str]] = None
++        self._channel_family_cache: Optional[Tuple[str, str]] = None
++        self._channel_identity_cache: Optional[Tuple[str, Optional[ModelInfo]]] = None
+         self.log_recorder = log_recorder
+ 
+     # -- logging ---------------------------------------------------------
+@@ -186,6 +256,90 @@
+                 "channel_model_path or set OMNISHIM_MODEL_DIRS / run "
+                 "'omnishim models add-dir DIR'")
+         return os.fspath(self.channel_model_path)
++
++    def _channel_path_for_params(self) -> str:
++        """Channel checkpoint path for parameter matching ('' when unresolved).
++
++        Unlike _channel_path this never mutates state and never raises: a model
++        that cannot be found simply keeps the historical default parameters.
++        """
++        if self.channel_model_path is not None:
++            return os.fspath(self.channel_model_path)
++        found = find_default_model(DEFAULT_CHANNEL_MODEL)
++        return str(found) if found else ""
++
++    def _channel_family_for(self, path: str) -> str:
++        """Cached ModelInfo.family of the channel checkpoint ('' when unknown)."""
++        if self._channel_family_cache is not None and self._channel_family_cache[0] == path:
++            return self._channel_family_cache[1]
++        family = channel_model_family(path) if path else ""
++        self._channel_family_cache = (path, family)
++        return family
++
++    @property
++    def eval_channel_params(self) -> Dict[str, Any]:
++        """Eval kwargs used for channel detection.
++
++        Precedence:
++
++        1. a non-empty explicit dict (constructor or later assignment) is used
++           as-is and always wins;
++        2. an *empty* dict means "nothing was specified". For the Fine-tuned
++           Deep channel family it resolves to the model-matched parameters;
++           for every other model the empty dict is returned unchanged, so the
++           historical call paths (MomaFOV passes {} when it creates its own
++           engine) keep exactly today's effective parameters;
++        3. no dict at all resolves from the checkpoint family: the Fine-tuned
++           Deep channel model gets diameter 30 / cellprob 0 / flow 0.4 /
++           min_size 15, every other model - legacy included - keeps
++           DEFAULT_CHANNEL_PARAMS exactly as before.
++        """
++        override = self._channel_params_override
++        if override:                            # non-empty explicit dict wins
++            return override
++        path = self._channel_path_for_params()
++        family = self._channel_family_for(path)
++        if override is not None and family != DEEP_FAMILY:
++            return override                     # {} on a legacy path: unchanged
++        if self._channel_params_cache is not None and self._channel_params_cache[0] == path:
++            return self._channel_params_cache[1]
++        if path:
++            params, source = channel_params_for(path)
++        elif override is None:
++            params, source = dict(DEFAULT_CHANNEL_PARAMS), "legacy(no checkpoint)"
++        else:
++            params, source = dict(override), "explicit(empty, no checkpoint)"
++        self._channel_params_cache = (path, params, source)
++        logger.debug("channel eval params from %s: %s", source, params)
++        return params
++
++    @eval_channel_params.setter
++    def eval_channel_params(self, value: Dict[str, Any]) -> None:
++        self._channel_params_override = value
++        self._channel_params_cache = None
++
++    @property
++    def channel_params_source(self) -> str:
++        """Where the current channel eval params came from (log/evidence string).
++
++        "explicit" (a non-empty dict was given), "explicit(empty)" (an empty
++        dict on a model without family defaults, so it is used as-is),
++        "family:<family>" (model-matched) or "legacy".
++        """
++        override = self._channel_params_override
++        if override:
++            return "explicit"
++        self.eval_channel_params            # resolves and caches
++        path = self._channel_path_for_params()
++        if override is not None and self._channel_family_for(path) != DEEP_FAMILY:
++            return "explicit(empty)"
++        return self._channel_params_cache[2] if self._channel_params_cache else "legacy"
++
++    @property
++    def channel_model_family(self) -> str:
++        """ModelInfo.family of the configured channel checkpoint ('' when unknown)."""
++        path = self._channel_path_for_params()
++        return channel_model_family(path) if path else ""
+ 
+     # -- engine resolution -----------------------------------------------
+     def _resolve_cell_model_spec(self) -> Dict[str, Any]:
+@@ -261,14 +415,46 @@
+         import torch
+         return bool(torch.cuda.is_available())
+ 
++    def _channel_identity_for(self, path: str) -> Optional[ModelInfo]:
++        """detect_checkpoint result for a channel checkpoint (cached, tolerant).
++
++        Returns None when the file cannot be inspected, in which case the
++        historical plain-cellpose loader is used unchanged. A checkpoint whose
++        refine.* tensors are present but not the supported layout raises: no
++        loader may silently drop a trained refinement head.
++        """
++        from ..checkpoints import detect_checkpoint, is_deep_checkpoint
++
++        if self._channel_identity_cache is not None and self._channel_identity_cache[0] == path:
++            return self._channel_identity_cache[1]
++        info: Optional[ModelInfo] = None
++        try:
++            info = detect_checkpoint(path)
++        except Exception as exc:
++            if is_deep_checkpoint(path):
++                raise
++            logger.info("channel checkpoint %r could not be inspected (%s); using the "
++                        "plain cellpose loader as before", path, exc)
++        self._channel_identity_cache = (path, info)
++        return info
++
+     def _build_channel_segmenter(self, path: str) -> Any:
+-        # Channel models are plain cellpose: no inspection, as in MoMa_CPM.
++        """Load a channel model through the loader its tensors need.
++
++        The Fine-tuned Deep family needs omnishim's own encoder (cellpose would
++        drop the refinement head); every other channel model keeps the original
++        path - plain cellpose, no validation - exactly as before.
++        """
+         from cellpose import models as cp_models
+         from .. import pipeline
+ 
++        info = self._channel_identity_for(path)
++        if info is not None and info.family == DEEP_FAMILY:
++            return pipeline.Segmenter.from_checkpoint(path, decoder="auto",
++                                                      gpu=self._gpu_flag())
+         model = cp_models.CellposeModel(gpu=self._gpu_flag(), pretrained_model=path)
+-        info = ModelInfo(path=path, name=os.path.basename(path), decoder="cellpose")
+-        return pipeline.Segmenter(model, info, decoder="cellpose")
++        legacy = ModelInfo(path=path, name=os.path.basename(path), decoder="cellpose")
++        return pipeline.Segmenter(model, legacy, decoder="cellpose")
+ 
+     def load_models(self, model: str = "channel") -> None:
+         """Load the 'channel', 'cell' or 'all' models (no-op when loaded)."""
+@@ -362,6 +548,8 @@
+             "cell_model_detection_error": spec.get("detection_error"),
+             "cell_model_loaded": self.cell_model is not None,
+             "channel_model_loaded": self.channel_model is not None,
++            "channel_model_family": self.channel_model_family,
++            "channel_model_params_source": self.channel_params_source,
+             "cell_model_class": (type(self.cell_model).__name__
+                                  if self.cell_model is not None else None),
+         }
+@@ -397,7 +585,8 @@
+ 
+ 
+ __all__ = [
+-    "DEFAULT_CELL_MODEL", "DEFAULT_CELL_PARAMS", "DEFAULT_CHANNEL_MODEL",
+-    "DEFAULT_CHANNEL_PARAMS", "MoMaCellposeEngine", "cell_eval_kwargs",
++    "CHANNEL_PARAMS_BY_FAMILY", "DEFAULT_CELL_MODEL", "DEFAULT_CELL_PARAMS",
++    "DEFAULT_CHANNEL_MODEL", "DEFAULT_CHANNEL_PARAMS", "MoMaCellposeEngine",
++    "cell_eval_kwargs", "channel_model_family", "channel_params_for",
+     "find_default_model", "get_time_now",
+ ]
+--- snapshot/omnishim/src/omnishim/core/types.py
++++ current/omnishim/src/omnishim/core/types.py
+@@ -14,6 +14,15 @@
+ #: Backbone identifiers reported by detect_checkpoint().
+ BACKBONES = ("sam_vitl", "sam_vitb", "dino_vitl", "dino_vitb", "unet")
+ 
++#: ModelInfo.family of a Cellpose-4 CPDINO carrying the R004 "finetune_deep"
++#: DeepRefiner head (refine.* tensors). Detected from the state-dict keys, never
++#: from the file name; it needs its own encoder (cellpose_dino_deep) because a
++#: stock cellpose load silently drops the refinement head.
++DEEP_FAMILY = "cellpose4_deep"
++
++#: Families served by the Cellpose-4 encoder/decoder split of omnishim.
++CELLPOSE4_FAMILIES = ("cellpose4", DEEP_FAMILY)
++
+ 
+ @dataclass(frozen=True)
+ class ModelInfo:
+@@ -26,7 +35,7 @@
+ 
+     path: str
+     name: str = ""
+-    family: Optional[str] = None      # "cellpose4" | "cellpose3" | "omnipose" | "legacy_cellpose3" | "unknown"
++    family: Optional[str] = None      # "cellpose4" | "cellpose4_deep" | "cellpose3" | "omnipose" | "legacy_cellpose3" | "unknown"
+     backbone: Optional[str] = None    # "sam_vitl" | "dino_vitl" | "unet" | ...
+     nout: Optional[int] = None        # 3 (tier 1), 5 (tier 2), ...
+     tier: Optional[int] = None        # omnipose tier = nout - 2 (1 for nout=3)
+--- snapshot/omnishim/src/omnishim/encoders/__init__.py
++++ current/omnishim/src/omnishim/encoders/__init__.py
+@@ -5,6 +5,7 @@
+ cellpose_sam       Cellpose-4 CPSAM, SAM ViT-L backbone       (aliases: sam, cpsam)
+ cellpose_dino_vitl Cellpose-4 CPDINO, DINOv3 ViT-L backbone   (aliases: dino, cpdino)
+ cellpose_dino_vitb Cellpose-4 CPDINO, DINOv3 ViT-B backbone
++cellpose_dino_deep Cellpose-4 CPDINO ViT-L + R004 DeepRefiner (aliases: dino_deep)
+ unet_cellpose3     Cellpose 3 U-Net: flow_y, flow_x, cellprob (aliases: cellpose3, cp3)
+ unet_omnipose      Omnipose U-Net: flow_y, flow_x, dist, bd
+ 
+@@ -23,7 +24,7 @@
+ from .base import Encoder, resolve_device
+ 
+ # importing the modules registers the shipped encoders
+-from . import cellpose_sam, cellpose_dino, unet  # noqa: F401,E402
++from . import cellpose_sam, cellpose_dino, dino_deep, unet  # noqa: F401,E402
+ 
+ __all__ = ["Encoder", "resolve_device", "encoders",
+-           "cellpose_sam", "cellpose_dino", "unet"]
++           "cellpose_sam", "cellpose_dino", "dino_deep", "unet"]
+--- snapshot/omnishim/src/omnishim/encoders/dino_deep.py
++++ current/omnishim/src/omnishim/encoders/dino_deep.py
+@@ -0,0 +1,395 @@
++"""omnishim.encoders.dino_deep - CPDINO with the R004 "finetune_deep" refiner.
++
++This encoder serves the Fine-tuned Deep channel model family: a Cellpose-4
++DINOv3 ViT-L/16 network (patch stride 8, padding 4) whose final-token tile
++output is corrected by a convolutional *DeepRefiner* that fuses four
++normalized intermediate token maps.
++
++The head is the R004 arm used by the cellseg_all / channelseg research runs:
++
++    blocks 6,12,18,24 -> encoder.norm each -> 4 x (1024 -> 128) Conv1x1
++    -> concat(512) -> Conv3x3 + GroupNorm(8) + GELU
++    -> 4 x [Conv3x3(dilation 1,2,4,1) + GroupNorm(8) + GELU]  (128 ch)
++    -> zero-initialized Conv1x1 -> 3 planes
++    -> output = final-token tile + refine(grids, raw_channel0, tile)
++
++Why a separate encoder: the refinement tensors are ordinary parameters named
++refine.*. cellpose's BaseModel.load_model is strict=False, so it would silently
++drop them and produce wrong masks. This module rebuilds the same state-dict
++layout (DeepRefiner parameter names match the research source exactly) and loads
++it strictly (see omnishim.checkpoints.load_deep_state_dict).
++
++Inference only. The skeleton is constructed without the 1.2 GB public DINOv3
++file and without network access: every tensor is replaced by the checkpoint, so
++only the key set and shapes of the skeleton matter. Construction happens inside
++torch.random.fork_rng so the caller's RNG state is untouched.
++
++The forward pass is the evaluation branch of the training-time forward: no
++layer-dropout, no RoPE jitter, patch projection read through .data (as in the
++trained model), so it reproduces the published inference route.
++"""
++
++from __future__ import annotations
++
++import logging
++from typing import Any, Dict, List, Optional, Tuple
++
++import torch
++import torch.nn as nn
++import torch.nn.functional as F
++
++from ..core.registry import encoders
++from ..core.types import DEEP_FAMILY
++from .base import Encoder
++
++logger = logging.getLogger("omnishim.encoders.dino_deep")
++
++try:  # cellpose >= 4.2 with the dinov3 package installed
++    from cellpose.vit import CPDINO as _CPDINO
++except Exception:  # pragma: no cover - dinov3/cellpose not installed
++    _CPDINO = None
++
++#: One-based indices of the transformer blocks whose normalized token maps feed
++#: the refiner (R004 DEEP_BLOCKS).
++DEEP_BLOCKS: Tuple[int, ...] = (6, 12, 18, 24)
++#: Refiner width (R004 DEEP_CH).
++DEEP_CH = 128
++#: GroupNorm groups used by the refiner (R004 GroupNorm(8)).
++DEEP_GROUPS = 8
++#: Number of tokens dropped before the tile readout: 1 cls + 4 storage tokens.
++PREFIX_TOKENS = 5
++#: Dilations of the four full-resolution body convolutions (R004 body_dilations).
++BODY_DILATIONS: Tuple[int, ...] = (1, 2, 4, 1)
++#: Decoder seed offset of the R004 decoder RNG (seed + 1009).
++DECODER_SEED_OFFSET = 1009
++#: Prefix of every refinement tensor in the state dict.
++REFINE_PREFIX = "refine."
++
++
++def _block_run() -> List[int]:
++    """Sequential module indices of the body conv/norm pairs.
++
++    Each (Conv, GroupNorm, GELU) triple is appended, so the conv of step i sits
++    at index 3*i and its norm at 3*i + 1 - the names the checkpoint stores.
++    """
++    return [3 * i for i in range(len(BODY_DILATIONS))]
++
++
++class DeepRefiner(nn.Module):
++    """Four-map token fusion plus a full-resolution residual body.
++
++    Parameter names match the training source exactly, so a checkpoint of the
++    finetune_deep arm loads without renaming.
++    """
++
++    def __init__(self, token_dim: int, nout: int, ch: int = DEEP_CH):
++        super().__init__()
++        self.token_projs = nn.ModuleList([nn.Conv2d(token_dim, ch, 1) for _ in DEEP_BLOCKS])
++        self.fuse = nn.Sequential(nn.Conv2d(len(DEEP_BLOCKS) * ch, ch, 3, padding=1),
++                                  nn.GroupNorm(DEEP_GROUPS, ch), nn.GELU())
++        layers: List[nn.Module] = []
++        in_ch = ch + 1 + nout
++        for dilation in BODY_DILATIONS:
++            layers += [nn.Conv2d(in_ch, ch, 3, padding=dilation, dilation=dilation),
++                       nn.GroupNorm(DEEP_GROUPS, ch), nn.GELU()]
++            in_ch = ch
++        self.body = nn.Sequential(*layers)
++        self.last = nn.Conv2d(ch, nout, 1)
++        nn.init.zeros_(self.last.weight)
++        nn.init.zeros_(self.last.bias)
++
++    def forward(self, grids: List[torch.Tensor], raw: torch.Tensor,
++                tile: torch.Tensor) -> torch.Tensor:
++        if len(grids) != len(self.token_projs):
++            raise ValueError("the deep refiner needs four normalized token grids")
++        feat = self.fuse(torch.cat([proj(grid) for proj, grid in zip(self.token_projs, grids)],
++                                   dim=1))
++        feat = F.interpolate(feat, size=tile.shape[-2:], mode="bilinear", align_corners=False)
++        return self.last(self.body(torch.cat([feat, raw, tile], dim=1)))
++
++
++class _DeepRefinerNet:
++    """Mixin implementing the finetune_deep eval forward on a CPDINO network."""
++
++    #: Refiner width (reported by the encoder).
++    deep_ch = DEEP_CH
++
++    # -- token helpers ---------------------------------------------------
++    @staticmethod
++    def token_grid(tokens: torch.Tensor, hw: Tuple[int, int]) -> torch.Tensor:
++        """(B, HW, C) tokens -> (B, C, H, W)."""
++        return tokens.transpose(1, 2).reshape(tokens.shape[0], tokens.shape[2], *hw)
++
++    def tile_from_tokens(self, tokens: torch.Tensor, hw: Tuple[int, int]) -> torch.Tensor:
++        """Final-token tile output (the stock CPDINO readout, pixels at stride ps)."""
++        y = self.out(tokens).reshape(tokens.shape[0], *hw, self.nout * self.ps ** 2)
++        return F.conv_transpose2d(y.permute(0, 3, 1, 2), self.W2, stride=self.ps, padding=0)
++
++    def prefix_tokens(self, patches: torch.Tensor) -> torch.Tensor:
++        """Patch tokens preceded by the cls and storage tokens."""
++        x = self.encoder.patch_embed.norm(patches.flatten(2).transpose(1, 2))
++        return torch.cat([self.encoder.cls_token.expand(x.shape[0], -1, -1),
++                          self.encoder.storage_tokens.expand(x.shape[0], -1, -1), x], dim=1)
++
++    # -- forward ---------------------------------------------------------
++    def eval_forward(self, x: torch.Tensor) -> torch.Tensor:
++        """Planes of shape (B, nout, H, W): final-token tile + learned correction."""
++        proj = self.encoder.patch_embed.proj
++        patches = F.conv2d(x, proj.weight.data[:, : x.shape[1]], bias=proj.bias.data,
++                           stride=proj.stride, padding=proj.padding)
++        hw = patches.shape[-2:]
++        tokens = self.prefix_tokens(patches)
++        grids: List[torch.Tensor] = []
++        for index, block in enumerate(self.encoder.blocks, start=1):
++            tokens = block(tokens, self.encoder.rope_embed(H=hw[0], W=hw[1]))
++            if index in DEEP_BLOCKS:
++                # encoder.norm is applied independently to every captured map
++                grids.append(self.token_grid(self.encoder.norm(tokens)[:, PREFIX_TOKENS:], hw))
++        tokens = self.encoder.norm(tokens)[:, PREFIX_TOKENS:]
++        tile = self.tile_from_tokens(tokens, hw)
++        return tile + self.refine(grids, x[:, :1], tile)
++
++    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
++        if self.training:
++            raise RuntimeError(
++                "the DeepRefiner network is inference-only (the trained forward "
++                "includes layer-dropout and RoPE augmentation that training code "
++                "must implement explicitly); call net.eval() first")
++        planes = self.eval_forward(x)
++        # cellpose's contract: the second output is a 256-wide style vector
++        styles = torch.randn((x.shape[0], 256), device=x.device, dtype=planes.dtype)
++        return planes, styles
++
++
++if _CPDINO is not None:
++    class DeepRefinedCPDINO(_DeepRefinerNet, _CPDINO):
++        """CPDINO (ps=8, nout=3) whose readout is refined by a DeepRefiner."""
++else:  # pragma: no cover - only reached without cellpose/dinov3
++    class DeepRefinedCPDINO(_DeepRefinerNet, nn.Module):  # type: ignore[misc]
++        """Placeholder so the module imports; building raises in build()."""
++
++
++# ---------------------------------------------------------------------------
++# state-dict layout of the family (identity detection and strict load)
++# ---------------------------------------------------------------------------
++def is_available() -> bool:
++    """True when the CPDINO backbone can be constructed (cellpose + dinov3)."""
++    return _CPDINO is not None
++
++
++def refine_keys() -> List[str]:
++    """Every refine.* tensor name of the deep layout."""
++    names: List[str] = []
++    for index in range(len(DEEP_BLOCKS)):
++        names += [f"refine.token_projs.{index}.weight", f"refine.token_projs.{index}.bias"]
++    names += ["refine.fuse.0.weight", "refine.fuse.0.bias"]
++    names += ["refine.fuse.1.weight", "refine.fuse.1.bias"]
++    for index in _block_run():
++        names += [f"refine.body.{index}.weight", f"refine.body.{index}.bias",
++                  f"refine.body.{index + 1}.weight", f"refine.body.{index + 1}.bias"]
++    names += ["refine.last.weight", "refine.last.bias"]
++    return names
++
++
++def _shapes(token_dim: int, nout: int, ch: int) -> Dict[str, Tuple[int, ...]]:
++    """Expected refine.* shapes for a given token width / output count."""
++    shapes: Dict[str, Tuple[int, ...]] = {}
++    for index in range(len(DEEP_BLOCKS)):
++        shapes[f"refine.token_projs.{index}.weight"] = (ch, token_dim, 1, 1)
++        shapes[f"refine.token_projs.{index}.bias"] = (ch,)
++    shapes["refine.fuse.0.weight"] = (ch, len(DEEP_BLOCKS) * ch, 3, 3)
++    shapes["refine.fuse.0.bias"] = (ch,)
++    shapes["refine.fuse.1.weight"] = (ch,)
++    shapes["refine.fuse.1.bias"] = (ch,)
++    first_in = ch + 1 + nout
++    for step, index in enumerate(_block_run()):
++        in_ch = first_in if step == 0 else ch
++        shapes[f"refine.body.{index}.weight"] = (ch, in_ch, 3, 3)
++        shapes[f"refine.body.{index}.bias"] = (ch,)
++        shapes[f"refine.body.{index + 1}.weight"] = (ch,)
++        shapes[f"refine.body.{index + 1}.bias"] = (ch,)
++    shapes["refine.last.weight"] = (nout, ch, 1, 1)
++    shapes["refine.last.bias"] = (nout,)
++    return shapes
++
++
++def refine_layout(state: Dict[str, torch.Tensor], *, path: str = "") -> Optional[Dict[str, Any]]:
++    """Describe the DeepRefiner layout in a state dict, or None when it has none.
++
++    Raises
++    ------
++    CheckpointError
++        When refine.* tensors are present but do not match the deep layout, so
++        an unknown refinement head can never be dropped silently.
++    """
++    from ..core.errors import CheckpointError
++
++    keys = [str(k) for k in state if str(k).startswith(REFINE_PREFIX)]
++    if not keys:
++        return None
++    where = path or "<state dict>"
++    head = state.get("refine.last.weight")
++    if head is None or head.ndim != 4:
++        raise CheckpointError(
++            f"{where}: refine.* tensors are present but refine.last.weight is missing, so "
++            "the refinement head is not the R004 finetune_deep layout this loader supports")
++    nout = int(head.shape[0])
++    if nout != 3:
++        raise CheckpointError(f"{where}: deep refiner predicts {nout} planes, expected 3")
++    proj = state.get("refine.token_projs.0.weight")
++    if proj is None or proj.ndim != 4 or int(proj.shape[2]) != 1 or int(proj.shape[3]) != 1:
++        raise CheckpointError(
++            f"{where}: refine.token_projs.0.weight is missing or is not a 1x1 projection")
++    token_dim, ch = int(proj.shape[1]), int(proj.shape[0])
++    expected = _shapes(token_dim, nout, ch)
++    missing = sorted(set(expected) - set(keys))
++    unexpected = sorted(set(keys) - set(expected))
++    if missing or unexpected:
++        raise CheckpointError(
++            f"{where}: refine.* does not match the R004 finetune_deep layout "
++            f"(missing={missing[:4]}, unexpected={unexpected[:4]})")
++    wrong = sorted(k for k, shape in expected.items() if tuple(state[k].shape) != shape)
++    if wrong:
++        raise CheckpointError(
++            f"{where}: refine.* shapes do not match the deep layout: "
++            + ", ".join(f"{k}{tuple(state[k].shape)}!={expected[k]}" for k in wrong[:4]))
++    if ch % DEEP_GROUPS:
++        raise CheckpointError(
++            f"{where}: deep refiner width {ch} is not a multiple of {DEEP_GROUPS}")
++    return {"nout": nout, "token_dim": token_dim, "channels": ch,
++            "capture_blocks": list(DEEP_BLOCKS), "n_tensors": len(expected)}
++
++
++def deep_state_problems(state: Dict[str, torch.Tensor], *, path: str = "") -> Optional[str]:
++    """Why a refine.* state dict is not the supported family, or None when it is.
++
++    Checks the backbone layout the forward pass assumes: a DINOv3 ViT-L/16 with
++    patch stride 8, 24 blocks, one cls token and four storage tokens.
++    """
++    layout = refine_layout(state, path=path)
++    if layout is None:
++        return "no refine.* tensors"
++    where = path or "<state dict>"
++    if "encoder.cls_token" not in state:
++        return f"{where}: deep refiner needs a DINOv3 encoder (no encoder.cls_token)"
++    feat_dim = int(state["encoder.patch_embed.proj.weight"].shape[0])
++    if feat_dim != layout["token_dim"]:
++        return (f"{where}: refiner token width {layout['token_dim']} differs from the "
++                f"encoder width {feat_dim}")
++    if feat_dim != 1024:
++        return f"{where}: deep refiner requires the ViT-L encoder (1024 tokens, got {feat_dim})"
++    if tuple(state["encoder.patch_embed.proj.weight"].shape[-2:]) != (16, 16):
++        return f"{where}: patch projection is not 16x16"
++    blocks = {k.split(".")[2] for k in state
++              if k.startswith("encoder.blocks.") and len(k.split(".")) > 2}
++    if len(blocks) != DEEP_BLOCKS[-1]:
++        return (f"{where}: deep refiner captures blocks {list(DEEP_BLOCKS)} but the encoder "
++                f"has {len(blocks)} blocks")
++    if tuple(state["encoder.cls_token"].shape[1:2]) != (1,):
++        return f"{where}: expected exactly one cls token"
++    storage = state.get("encoder.storage_tokens")
++    if storage is None or tuple(storage.shape[1:2]) != (4,):
++        return f"{where}: expected exactly four storage tokens"
++    w2 = state.get("W2")
++    if w2 is None or int(w2.shape[1]) != layout["nout"]:
++        return f"{where}: W2 does not describe {layout['nout']} output planes"
++    return None
++
++
++# ---------------------------------------------------------------------------
++# encoder
++# ---------------------------------------------------------------------------
++@encoders.register("cellpose_dino_deep", aliases=("dino_deep", "cpdino_deep"),
++                   family="cellpose", backbone="dino_vitl", model_family=DEEP_FAMILY)
++class CellposeDINODeepEncoder(Encoder):
++    """CPDINO backbone whose readout is refined by the R004 DeepRefiner."""
++
++    name = "cellpose_dino_deep"
++    family = "cellpose"
++    backbone = "dino_vitl"
++    net_bsize = 256
++    bsize = 384   # cellpose uses a larger inference tile for dino backbones
++
++    def __init__(self, nout: int = 3, **kwargs: Any):
++        super().__init__(nout=nout, **kwargs)
++        if self.nout != 3:
++            raise ValueError(
++                f"{self.name} predicts exactly 3 planes (deep refiner family), "
++                f"got nout={self.nout}")
++        self.load_info: Dict[str, Any] = {}
++
++    # -- skeleton --------------------------------------------------------
++    def build(self, *, seed: int = 0, with_marker: bool = False) -> nn.Module:
++        """Construct the fp32 skeleton on the CPU (no weights, no downloads).
++
++        The caller replaces every tensor with a checkpoint; only key names and
++        shapes matter. torch.random.fork_rng keeps the caller's RNG state.
++        """
++        if _CPDINO is None:
++            raise RuntimeError(
++                "the DeepRefiner family needs cellpose >= 4.2 with dinov3 installed "
++                "(pip install dinov3)")
++        with torch.random.fork_rng(devices=[]), torch.device("cpu"):
++            if seed:
++                torch.random.default_generator.manual_seed(int(seed))
++            net = DeepRefinedCPDINO(model_name="vitl", ps=8, nout=3, bsize=self.net_bsize,
++                                    dtype=torch.float32)
++        net.refine = DeepRefiner(1024, net.nout).to(device="cpu", dtype=torch.float32)
++        net.deep_ch = DEEP_CH
++        if with_marker:
++            net.register_buffer("omni_reconstruction", torch.tensor([1.0]))
++        return net
++
++    # -- weights ---------------------------------------------------------
++    def load_weights(self, net: nn.Module, path: str, device: Any = None) -> list:
++        """Strictly load a DeepRefiner checkpoint; returns [] (nothing is skipped)."""
++        from ..checkpoints import load_deep_state_dict, load_state_dict
++        state = load_state_dict(path, device="cpu")
++        try:
++            load_deep_state_dict(net, state, path=path)
++        finally:
++            del state
++        return []
++
++    def construct(self, init_from: Optional[str] = None,
++                  state: Optional[Dict[str, torch.Tensor]] = None,
++                  seed: int = 0) -> Tuple[nn.Module, list]:
++        """Build the skeleton, strictly load every tensor, then move to device/bf16.
++
++        Order matters and follows the reference inference route: strict load
++        while the network is still fp32 on the CPU, then a single cast to the
++        requested dtype/device (which rounds the float32-stored tensors to BF16
++        exactly like the published evaluator did).
++        """
++        if init_from is None and state is None:
++            raise ValueError(f"{self.name} needs a checkpoint (init_from=...) to build")
++        from ..checkpoints import load_deep_state_dict, load_state_dict
++
++        own_state = state
++        if own_state is None:
++            own_state = load_state_dict(str(init_from), device="cpu")
++        try:
++            net = self.build(seed=seed, with_marker=("omni_reconstruction" in own_state))
++            info = load_deep_state_dict(net, own_state, path=str(init_from or "<state dict>"))
++        finally:
++            del own_state
++        net = net.to(device=self.device, dtype=self.dtype)
++        net.dtype = self.dtype           # cellpose feeds inputs in net.dtype
++        net.eval()
++        self.net = net
++        self.load_info = info
++        return net, []
++
++    def describe(self) -> Dict[str, Any]:
++        data = super().describe()
++        data["refiner_channels"] = self.load_info.get("channels", DEEP_CH)
++        data["capture_blocks"] = list(DEEP_BLOCKS)
++        return data
++
++
++__all__ = [
++    "BODY_DILATIONS", "DECODER_SEED_OFFSET", "DEEP_BLOCKS", "DEEP_CH",
++    "DEEP_FAMILY", "DEEP_GROUPS", "PREFIX_TOKENS", "REFINE_PREFIX",
++    "CellposeDINODeepEncoder", "DeepRefinedCPDINO", "DeepRefiner",
++    "deep_state_problems", "is_available", "refine_keys", "refine_layout",
++]
+--- snapshot/omnishim/src/omnishim/models.py
++++ current/omnishim/src/omnishim/models.py
+@@ -23,6 +23,7 @@
+ from __future__ import annotations
+ 
+ import logging
++import os
+ from typing import Any, Dict, List, Optional
+ 
+ import numpy as np
+@@ -31,18 +32,21 @@
+ 
+ from .checkpoints import (  # re-exported for backward compatibility
+     CP_NEW_API,
++    DEEP_ENCODER,
++    DEEP_FAMILY,
+     OMNI_MARKER_KEY,
+     build_net,
+     detect_checkpoint,
+     encoder_key_for_backbone,
+     inspect_checkpoint,
++    is_deep_checkpoint,
+     load_backbone_into_net,
+     resolve_model_path,
+     tag_checkpoint,
+ )
+ from .core.registry import decoders as decoder_registry
+ from .core.registry import encoders as encoder_registry
+-from .core.types import TIER2_CHANNELS
++from .core.types import CELLPOSE4_FAMILIES, TIER2_CHANNELS
+ from .decoders.base import ReconstructContext, slice_planes, tier_for_nout
+ 
+ logger = logging.getLogger("omnishim.models")
+@@ -83,6 +87,35 @@
+         logger.warning("decoder %r is designed for tiers %s, checkpoint is tier %s",
+                        instance.name, instance.tiers, tier)
+     return instance
++
++
++def _encoder_canonical(spec: Any) -> str:
++    """Canonical encoder registry key for a name/instance spec ('' when unknown)."""
++    if spec is None:
++        return ""
++    name = str(spec) if isinstance(spec, str) else str(getattr(spec, "name", "") or "")
++    if not name:
++        return ""
++    try:
++        return str(encoder_registry.meta(name).get("canonical", name))
++    except Exception:  # unknown spec: leave it to the registry to complain later
++        return name
++
++
++def _is_deep_request(pretrained_model: Any, encoder: Any) -> bool:
++    """True when this model is the DeepRefiner family (encoder spec or tensor keys).
++
++    Decided from the requested encoder, or from the checkpoint's refine.* keys;
++    never from the file name.
++    """
++    if _encoder_canonical(encoder) == DEEP_ENCODER:
++        return True
++    if not isinstance(pretrained_model, (str, os.PathLike)):
++        return False
++    path = os.fspath(pretrained_model)
++    if not os.path.isfile(path):
++        return False
++    return is_deep_checkpoint(path)
+ 
+ 
+ class OmniCellposeModel(models.CellposeModel):
+@@ -130,6 +163,13 @@
+         self.last_omni_aux: List[Dict[str, Any]] = []
+         self._rebuilt_net = False
+ 
++        if _is_deep_request(pretrained_model, encoder):
++            self._init_deep(gpu=gpu, pretrained_model=pretrained_model, nout=nout,
++                            backbone_model=backbone_model, omni_params=omni_params,
++                            device=device, use_bfloat16=use_bfloat16,
++                            decoder=decoder, encoder=encoder)
++            return
++
+         rebuild = bool(encoder is not None) or nout != 3
+         if rebuild:
+             # The parent always builds a nout=3 net and strictly loads the given
+@@ -166,6 +206,52 @@
+             self._rebuilt_net = True
+             if skipped:
+                 logger.info("nout=%d: re-initialised layers: %s", self.nout, skipped)
++
++    # ------------------------------------------------------------------
++    def _init_deep(self, *, gpu: bool, pretrained_model: Any, nout: int,
++                   backbone_model: Optional[str], omni_params: Optional[Dict[str, Any]],
++                   device: Any, use_bfloat16: bool, decoder: Any, encoder: Any) -> None:
++        """Build the DeepRefiner family without cellpose's placeholder network.
++
++        The parent constructor would build a nout=3 CPDINO (a 1.2 GB download for
++        a zoo name) and load the checkpoint with strict=False, silently dropping
++        the trained refinement head. Here the encoder builds the skeleton from
++        the key layout only and loads every tensor strictly; the attribute set is
++        otherwise identical to cellpose.models.CellposeModel.__init__.
++        """
++        from cellpose.core import assign_device
++
++        if int(nout) != 3:
++            raise ValueError(f"the DeepRefiner family predicts 3 planes; got nout={nout}")
++        if backbone_model is not None:
++            raise ValueError("the DeepRefiner family carries its whole network in the "
++                             "checkpoint; backbone_model is not supported")
++        canonical = _encoder_canonical(encoder)
++        if encoder is not None and canonical != DEEP_ENCODER:
++            raise ValueError(f"a DeepRefiner checkpoint needs encoder {DEEP_ENCODER!r}, "
++                             f"got {encoder!r}")
++        path = os.fspath(pretrained_model)
++
++        # -- the attributes cellpose's CellposeModel.eval/_run_net read ----
++        self.device = assign_device(gpu=gpu)[0] if device is None else device
++        if torch.cuda.is_available():
++            self.gpu = self.device.type == "cuda"
++        elif torch.backends.mps.is_available():
++            self.gpu = self.device.type == "mps"
++        else:
++            self.gpu = False
++        self.pretrained_model = path
++        self.backbone = "dino_vitl"      # cellpose picks the 384 inference tile
++        self.nout = 3
++        self.tier = tier_for_nout(3)
++        self.encoder = _resolve_encoder(DEEP_ENCODER, nout=3, device=self.device,
++                                        use_bfloat16=use_bfloat16, backbone="dino_vitl")
++        self.decoder = _resolve_decoder(decoder, nout=3, params=omni_params)
++        self.omni_params = self.decoder.params
++        self.net, skipped = self.encoder.construct(init_from=path)
++        if skipped:  # the deep encoder never skips a tensor
++            raise RuntimeError(f"deep checkpoint load skipped tensors: {skipped[:5]}")
++        self._rebuilt_net = True
+ 
+     # ------------------------------------------------------------------
+     # eval wrapper: accept omni-only kwargs without breaking the cellpose
+@@ -296,14 +382,17 @@
+     # ------------------------------------------------------------------
+     def describe(self) -> Dict[str, Any]:
+         """Provenance of the loaded model (for logs and the GUI)."""
++        deep = self.encoder.name == DEEP_ENCODER
+         return {
+             "class": type(self).__name__,
++            "family": DEEP_FAMILY if deep else "cellpose4",
+             "pretrained_model": str(self.pretrained_model),
+             "nout": self.nout,
+             "tier": self.tier,
+             "encoder": self.encoder.describe(),
+             "decoder": self.decoder.describe(),
+             "device": str(self.device),
++            "load": getattr(self.encoder, "load_info", {}) if deep else None,
+         }
+ 
+     def release(self) -> None:
+@@ -314,8 +403,9 @@
+ 
+ 
+ __all__ = [
+-    "CP_NEW_API", "OMNI_MARKER_KEY", "TIER2_CHANNELS", "OmniCellposeModel",
++    "CELLPOSE4_FAMILIES", "CP_NEW_API", "DEEP_ENCODER", "DEEP_FAMILY", "OMNI_MARKER_KEY",
++    "TIER2_CHANNELS", "OmniCellposeModel",
+     "build_net", "detect_checkpoint", "encoder_key_for_backbone",
+-    "inspect_checkpoint", "load_backbone_into_net", "resolve_model_path",
+-    "tag_checkpoint",
++    "inspect_checkpoint", "is_deep_checkpoint", "load_backbone_into_net",
++    "resolve_model_path", "tag_checkpoint",
+ ]
+--- snapshot/omnishim/src/omnishim/pipeline.py
++++ current/omnishim/src/omnishim/pipeline.py
+@@ -32,7 +32,7 @@
+ from .core.errors import CheckpointError, ModelNotFoundError
+ from .core.registry import decoders as decoder_registry
+ from .core.registry import encoders as encoder_registry
+-from .core.types import ModelInfo, SegmentationOutput
++from .core.types import CELLPOSE4_FAMILIES, DEEP_FAMILY, ModelInfo, SegmentationOutput
+ from .models import OmniCellposeModel, _resolve_decoder
+ from .native import NATIVE_FAMILIES, build_native_model
+ from .native.common import serialized_inference
+@@ -109,9 +109,21 @@
+             if encoder is not None and encoder != info.encoder:
+                 raise CheckpointError("Native checkpoints require their detected U-Net encoder")
+             return cls._from_native_checkpoint(info, decoder, omni_params, gpu, device)
+-        if info.family != "cellpose4":
++        if info.family not in CELLPOSE4_FAMILIES:
+             reason = info.extra.get("error", "not a supported checkpoint")
+             raise CheckpointError(f"cannot segment with {path}: {reason}")
++        deep = info.family == DEEP_FAMILY
++        if deep:
++            # the DeepRefiner head is part of the forward pass: only its own
++            # encoder can load these tensors, and the output count is fixed
++            if nout is not None and int(nout) != int(info.nout or 3):
++                raise CheckpointError(
++                    f"{path} is a DeepRefiner checkpoint; its {info.nout} output planes "
++                    "come from the checkpoint and cannot be overridden")
++            if encoder is not None and encoder != info.encoder:
++                raise CheckpointError(
++                    f"{path} is a DeepRefiner checkpoint and needs encoder "
++                    f"{info.encoder!r}, got {encoder!r}")
+ 
+         decoder_spec = decoder
+         if decoder_spec is None or (isinstance(decoder_spec, str)
+@@ -146,8 +158,9 @@
+ 
+         # anything that is not plain cellpose dynamics needs the reconstruction
+         # hook, i.e. an OmniCellposeModel (its _compute_masks delegates to the
+-        # decoder) - this is what makes custom decoders pluggable.
+-        if family != "cellpose":
++        # decoder) - this is what makes custom decoders pluggable. DeepRefiner
++        # checkpoints always take this route: stock cellpose would drop the head.
++        if deep or family != "cellpose":
+             model = OmniCellposeModel(
+                 gpu=gpu_flag, pretrained_model=str(path), nout=model_nout,
+                 backbone_model=backbone_model, omni_params=omni_params,
+--- snapshot/omnishim/tests/test_deep_channel.py
++++ current/omnishim/tests/test_deep_channel.py
+@@ -0,0 +1,82 @@
++"""CPU contracts for the key-detected Fine-tuned Deep channel model."""
++import json
++import os
++import subprocess
++import sys
++
++import pytest
++import torch
++from torch import nn
++from omnishim.checkpoints import detect_checkpoint, inspect_checkpoint, load_deep_state_dict
++from omnishim.core.errors import CheckpointError
++from omnishim.encoders.dino_deep import DeepRefiner
++from omnishim.compat.moma import MoMaCellposeEngine, CHANNEL_PARAMS_BY_FAMILY, DEFAULT_CHANNEL_PARAMS
++
++@pytest.fixture
++def deep_file(tmp_path):
++    # Small tensors, but the same key topology. File name deliberately has no
++    # architecture hint. No ViT skeleton / public weights / network needed.
++    state={"W2":torch.zeros(192,3,8,8),
++           "encoder.cls_token":torch.zeros(1,1,1024),
++           "encoder.storage_tokens":torch.zeros(1,4,1024),
++           "encoder.patch_embed.proj.weight":torch.zeros(1024,3,16,16),
++           "omni_reconstruction":torch.tensor([1.])}
++    state.update({f"encoder.blocks.{i}.norm1.weight":torch.zeros(1024) for i in range(24)})
++    state.update({"refine."+k:v for k,v in DeepRefiner(1024,3,ch=8).state_dict().items()})
++    path=tmp_path/'anonymous_weights';torch.save(state,path)
++    return path
++
++def test_family_identity_comes_from_keys(deep_file):
++    info=detect_checkpoint(str(deep_file))
++    assert info.family=='cellpose4_deep'
++    assert info.encoder=='cellpose_dino_deep'
++    assert info.decoder=='omnipose' and info.tier==1 and info.nout==3
++    assert inspect_checkpoint(str(deep_file)).family==info.family
++
++def test_missing_refinement_key_is_rejected(deep_file,tmp_path):
++    state=torch.load(deep_file,weights_only=True);del state['refine.token_projs.2.bias']
++    path=tmp_path/'broken';torch.save(state,path)
++    with pytest.raises(CheckpointError,match='missing'):detect_checkpoint(str(path))
++
++class TinyDeep(nn.Module):
++    def __init__(self):
++        super().__init__();self.refine=nn.Module();self.refine.last=nn.Linear(2,3)
++        self.other=nn.Linear(2,2)
++
++@pytest.mark.parametrize('damage',['missing','unexpected','shape'])
++def test_strict_load_rejects_corruption(damage):
++    net=TinyDeep();state={k:v.clone() for k,v in net.state_dict().items()}
++    if damage=='missing':del state['other.bias']
++    elif damage=='unexpected':state['unused']=torch.zeros(1)
++    else:state['other.weight']=torch.zeros(7,2)
++    with pytest.raises(CheckpointError,match='missing|unexpected|shape mismatch'):
++        load_deep_state_dict(net,state)
++
++def test_strict_load_loads_every_tensor():
++    net=TinyDeep();state={k:torch.ones_like(v) for k,v in net.state_dict().items()}
++    rec=load_deep_state_dict(net,state)
++    assert rec['strict'] and rec['verified_equal'] and rec['n_tensors']==len(state)
++    assert all(torch.equal(v,state[k]) for k,v in net.state_dict().items())
++
++@pytest.mark.parametrize('family,params,expected',[
++ ('cellpose4_deep',None,CHANNEL_PARAMS_BY_FAMILY['cellpose4_deep']),
++ ('cellpose4',None,DEFAULT_CHANNEL_PARAMS),
++ ('cellpose4_deep',{},CHANNEL_PARAMS_BY_FAMILY['cellpose4_deep']),
++ ('cellpose4',{},{}),
++ ('cellpose4_deep',{'diameter':45,'min_size':7},{'diameter':45,'min_size':7}),
++ ('cellpose4',{'diameter':45,'min_size':7},{'diameter':45,'min_size':7}),
++])
++def test_model_matched_parameters_and_explicit_precedence(monkeypatch,family,params,expected):
++    import omnishim.compat.moma as m
++    monkeypatch.setattr(m,'channel_model_family',lambda path:family)
++    monkeypatch.setattr(m,'channel_params_for',lambda path:(dict(m.CHANNEL_PARAMS_BY_FAMILY.get(family,m.DEFAULT_CHANNEL_PARAMS)),family))
++    engine=MoMaCellposeEngine(channel_model_path='test',channel_model_params=params)
++    assert engine.eval_channel_params==expected
++    override={'diameter':91};engine.eval_channel_params=override
++    assert engine.eval_channel_params is override
++
++@pytest.mark.parametrize('module',['moma_pipeline','moma_pipeline.models','moma_pipeline.models.engine'])
++def test_moma_import_does_not_load_torch_or_cellpose(module):
++    code="import sys,importlib,json; importlib.import_module(sys.argv[1]); print(json.dumps([k for k in sys.modules if k=='torch' or k.startswith('torch.') or k=='cellpose' or k.startswith('cellpose.')]))"
++    result=subprocess.run([sys.executable,'-B','-c',code,module],capture_output=True,text=True,check=True)
++    assert json.loads(result.stdout.strip())==[]
+--- snapshot/Moma_pipeline/README.md
++++ current/Moma_pipeline/README.md
+@@ -61,6 +61,30 @@
+ `--channel_model_path` CLI flags. (omnishim model catalog remains available as a
+ fallback for name resolution; configuring it is omnishim concern.)
+ 
++The default channel model is the Fine-tuned Deep channel model
++`models/dino_omnipose_channel_deep_r001_20261108_s20260904` (SHA-256
++`ec4ec9e582cef7cc54fa1b479771973f916936708a09f6e62435a6cce2d36b89`, model card
++beside it as `.model_card.json`). omnishim recognises its `refine.*` tensors,
++loads it with the DeepRefiner encoder and applies its model-matched evaluation
++parameters (diameter 30, cellprob_threshold 0, flow_threshold 0.4, min_size 15).
++
++**Rollback** to the previous channel model restores the old behaviour exactly:
++
++```powershell
++moma-fov-pipeline -f <fovs_dir> --channel_model_path <CPModels>\cellpose_sideGrooves_20250708-2
++```
++
++That checkpoint has no refinement head, so it is loaded by the plain cellpose
++loader and evaluated with the historical parameters (diameter 60, cellprob 0,
++flow 0.4, min_size 1000).
++This applies to the CLI manager when no parameters are given. Direct MomaFOV
++own-engine construction historically passes an empty dict; legacy models retain
++that empty dict (stock Cellpose effective defaults) unchanged, while the deep
++family receives the matched parameters above. The run log prints the effective
++`Channel eval params ... (source: ...)` at start-up, and the run-parameters JSON
++records them under `eval_channel_params` plus
++`models.channel_model_params_source`.
++
+ ## Verification status (2026-11-07)
+ 
+ All four phases are ported and verified against the old Moma_cellPose scripts on
+--- snapshot/Moma_pipeline/src/moma_pipeline/detection/pipeline.py
++++ current/Moma_pipeline/src/moma_pipeline/detection/pipeline.py
+@@ -316,6 +316,8 @@
+     moma_cp_model = create_engine(cell_model_path=cell_model_path,
+                                   channel_model_path=channel_model_path,
+                                   log_recorder=log_recorder)
++    print(f"Channel eval params: {dict(moma_cp_model.eval_channel_params)} "
++          f"(source: {getattr(moma_cp_model, 'channel_params_source', '-')})")
+     if cell_niter is not None:
+         # more iterations help Cellpose follow the flow field along long cells
+         moma_cp_model.eval_cell_params['niter'] = cell_niter
+@@ -455,8 +457,13 @@
+     parser.add_argument('--cell_model_path', type=str, default=DEFAULT_CELL_MODEL_PATH,
+                         help=f'Path to Cellpose cell model (default: {DEFAULT_CELL_MODEL_PATH}).')
+     parser.add_argument('--channel_model_path', type=str, default=DEFAULT_CHANNEL_MODEL_PATH,
+-                        help=f'Path to Cellpose channel model '
+-                             f'(default: {DEFAULT_CHANNEL_MODEL_PATH}).')
++                        help=f'Path to the channel-detection model '
++                             f'(default: {DEFAULT_CHANNEL_MODEL_PATH}). Evaluation '
++                             'parameters follow the model family unless given '
++                             'explicitly (diameter 30 / min_size 15 for the new '
++                             'Fine-tuned Deep model, diameter 60 / min_size 1000 '
++                             'for legacy channel models). Pass '
++                             '<root>/cellpose_sideGrooves_20250708-2 to roll back.')
+     parser.add_argument('--cell_niter', type=int, default=None,
+                         help='Iterations (niter) for Cellpose cell mask recomputation. '
+                              'Default is None (Cellpose auto: 200 at diameter 30, scales as '
+--- snapshot/Moma_pipeline/src/moma_pipeline/models/__init__.py
++++ current/Moma_pipeline/src/moma_pipeline/models/__init__.py
+@@ -21,6 +21,7 @@
+     "DEFAULT_CELL_MODEL_PATH": ".defaults",
+     "DEFAULT_CHANNEL_MODEL_PATH": ".defaults",
+     "DEFAULT_MODEL_ROOT": ".defaults",
++    "LEGACY_CHANNEL_MODEL_PATH": ".defaults",
+ }
+ 
+ __all__ = sorted(_LAZY_ATTRS)
+--- snapshot/Moma_pipeline/src/moma_pipeline/models/defaults.py
++++ current/Moma_pipeline/src/moma_pipeline/models/defaults.py
+@@ -4,6 +4,23 @@
+ is only a fallback for name resolution and configuring it is omnishim's concern.
+ Override the root with the MOMA_MODEL_ROOT environment variable, or pass explicit
+ paths via --cell_model_path / --channel_model_path (or the engine constructor).
++
++Channel model (changed 2026-11-13)
++----------------------------------
++The default channel model is the Fine-tuned Deep channel segmentation model
++(dino_omnipose_channel_deep_r001_20261108_s20260904, SHA-256 ec4ec9e5...). Its
++tensors declare the omnishim family "cellpose4_deep", so omnishim loads it with
++the DeepRefiner encoder and applies its model-matched evaluation parameters
++(diameter 30, cellprob_threshold 0, flow_threshold 0.4, min_size 15).
++
++Rollback to the previous channel model::
++
++    moma-fov-pipeline -f <fovs_dir> --channel_model_path <root>/cellpose_sideGrooves_20250708-2
++
++(or set MOMA_MODEL_ROOT / edit DEFAULT_CHANNEL_MODEL_PATH). That checkpoint has
++no refinement head, so it is loaded by the plain cellpose loader and evaluated
++with the historical channel parameters (diameter 60, cellprob_threshold 0,
++flow_threshold 0.4, min_size 1000) - i.e. the old behaviour, unchanged.
+ """
+ from __future__ import annotations
+ 
+@@ -15,5 +32,15 @@
+ # Current DT pipeline defaults (were ./CPModels/... CWD-relative in the old scripts).
+ DEFAULT_CELL_MODEL_PATH = os.path.join(DEFAULT_MODEL_ROOT, "models",
+                                        "cellpose_cells_20260525")
+-DEFAULT_CHANNEL_MODEL_PATH = os.path.join(DEFAULT_MODEL_ROOT,
+-                                          "cellpose_sideGrooves_20250708-2")
++#: Fine-tuned Deep channel model (omnishim family "cellpose4_deep"; SHA-256
++#: ec4ec9e582cef7cc54fa1b479771973f916936708a09f6e62435a6cce2d36b89). omnishim
++#: loads it with its DeepRefiner encoder and evaluates it with its model-matched
++#: parameters (diameter 30, cellprob_threshold 0, flow_threshold 0.4, min_size 15).
++#: Rollback: --channel_model_path <root>/cellpose_sideGrooves_20250708-2 restores
++#: the previous model, loader and parameters (diameter 60, min_size 1000).
++DEFAULT_CHANNEL_MODEL_PATH = os.path.join(
++    DEFAULT_MODEL_ROOT, "models",
++    "dino_omnipose_channel_deep_r001_20261108_s20260904")
++#: Previous default channel model (rollback target).
++LEGACY_CHANNEL_MODEL_PATH = os.path.join(DEFAULT_MODEL_ROOT,
++                                         "cellpose_sideGrooves_20250708-2")
+--- snapshot/Moma_pipeline/src/moma_pipeline/models/engine.py
++++ current/Moma_pipeline/src/moma_pipeline/models/engine.py
+@@ -36,7 +36,12 @@
+         Checkpoint paths. None selects the package defaults from
+         ``moma_pipeline.models.defaults`` (direct paths, decision D3).
+     cell_model_params, channel_model_params:
+-        Eval-kwarg dicts; MoMa defaults when None (re-exported from omnishim).
++        Eval-kwarg dicts. cell_model_params=None -> omnishim's MoMa cell
++        defaults. channel_model_params=None -> the parameters matched to the
++        channel checkpoint: diameter 30 / cellprob 0 / flow 0.4 / min_size 15
++        for the Fine-tuned Deep channel family, and the unchanged historical
++        MoMa channel defaults (diameter 60, min_size 1000) for every other
++        checkpoint. An explicit dict is used as-is and always wins.
+     cell_model_engine:
+         'auto' (default), 'cellpose', 'omnishim' ('omnipose' alias).
+     log_recorder:
+@@ -54,17 +59,15 @@
+                  channel_model_params: Optional[Dict[str, Any]] = None,
+                  cell_model_engine: Any = "auto", log_recorder: Any = None,
+                  *, gpu: Optional[bool] = None):
+-        from omnishim.compat.moma import (DEFAULT_CELL_PARAMS,
+-                                          DEFAULT_CHANNEL_PARAMS,
+-                                          MoMaCellposeEngine)
++        from omnishim.compat.moma import DEFAULT_CELL_PARAMS, MoMaCellposeEngine
+         self._engine = MoMaCellposeEngine(
+             cell_model_path=cell_model_path or DEFAULT_CELL_MODEL_PATH,
+             channel_model_path=channel_model_path or DEFAULT_CHANNEL_MODEL_PATH,
+             cell_model_params=(dict(DEFAULT_CELL_PARAMS) if cell_model_params is None
+                                else cell_model_params),
+-            channel_model_params=(dict(DEFAULT_CHANNEL_PARAMS)
+-                                  if channel_model_params is None
+-                                  else channel_model_params),
++            # None is passed through: omnishim resolves the parameters matched
++            # to the channel checkpoint (legacy models keep their old dict).
++            channel_model_params=channel_model_params,
+             cell_model_engine=cell_model_engine,
+             log_recorder=log_recorder, gpu=gpu)
+ 
+@@ -88,6 +91,15 @@
+     @property
+     def eval_channel_params(self) -> Dict[str, Any]:
+         return self._engine.eval_channel_params
++
++    @eval_channel_params.setter
++    def eval_channel_params(self, value: Dict[str, Any]) -> None:
++        self._engine.eval_channel_params = value
++
++    @property
++    def channel_params_source(self) -> str:
++        """Where the channel eval parameters came from ('family:<f>' / 'legacy')."""
++        return self._engine.channel_params_source
+ 
+     @property
+     def cell_model_engine(self) -> Any:

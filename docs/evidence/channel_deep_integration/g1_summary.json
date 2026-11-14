@@ -1,0 +1,56 @@
+{
+  "summary": {
+    "checkpoint": "G:/python_code/Moma_cellPose/CPModels/models/dino_omnipose_channel_deep_r001_20261108_s20260904",
+    "checkpoint_sha256": "ec4ec9e582cef7cc54fa1b479771973f916936708a09f6e62435a6cce2d36b89",
+    "n_images": 63,
+    "identical_masks": 63,
+    "min_ap50_vs_stored": 1.0,
+    "mean_ap50_vs_stored": 1.0,
+    "min_ap90_vs_stored": 1.0,
+    "mean_ap90_vs_stored": 1.0,
+    "test_map_vs_gt": 0.9895502867412146,
+    "ap50_vs_gt": 0.9987301587301588,
+    "ap75_vs_gt": 0.9987301587301588,
+    "ap90_vs_gt": 0.9711905427633263,
+    "published_test_map": 0.9895502867412146,
+    "test_map_delta": 0.0,
+    "count_ratio_vs_gt": 0.9987413467589679,
+    "n_pred_vs_gt": 1587,
+    "n_gt": 1589,
+    "load_seconds": 4.096513000084087,
+    "mean_seconds_per_image": 1.9783627365083833,
+    "total_predict_seconds": 124.63685240002815,
+    "eval_params": {
+      "diameter": 30.0,
+      "cellprob_threshold": 0.0,
+      "flow_threshold": 0.4,
+      "min_size": 15
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "run_net_calls": [
+      {
+        "bsize": 384,
+        "tile_overlap": 0.1,
+        "batch_size": 8,
+        "augment": false
+      },
+      {
+        "bsize": 384,
+        "tile_overlap": 0.1,
+        "batch_size": 8,
+        "augment": false
+      },
+      {
+        "bsize": 384,
+        "tile_overlap": 0.1,
+        "batch_size": 8,
+        "augment": false
+      }
+    ],
+    "run_net_bsize_values": [
+      384
+    ],
+    "n_run_net_calls": 63
+  },
+  "per_image_count": 63
+}

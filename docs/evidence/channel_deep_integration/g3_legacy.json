@@ -1,0 +1,54 @@
+{
+  "legacy": {
+    "checkpoint": "G:/python_code/Moma_cellPose/CPModels/cellpose_sideGrooves_20250708-2",
+    "sha256": "ce7ac92ac8786dcab76252deb677f9711480a53194321e53e334a380052d8e13",
+    "family": "cellpose4",
+    "encoder": "cellpose_sam",
+    "decoder": "cellpose",
+    "nout": 3,
+    "channel_model_class": "cellpose.models.CellposeModel",
+    "params": {
+      "diameter": 60,
+      "cellprob_threshold": 0,
+      "flow_threshold": 0.4,
+      "min_size": 1000
+    },
+    "params_source": "legacy",
+    "load_seconds": 2.48,
+    "eval_seconds": 1.64,
+    "mask_shape": [
+      2048,
+      2048
+    ],
+    "mask_dtype": "uint16",
+    "n_channels": 25,
+    "nonempty": true,
+    "gpu": "NVIDIA GeForce RTX 5090"
+  },
+  "deep": {
+    "checkpoint": "G:/python_code/Moma_cellPose/CPModels/models/dino_omnipose_channel_deep_r001_20261108_s20260904",
+    "sha256": "ec4ec9e582cef7cc54fa1b479771973f916936708a09f6e62435a6cce2d36b89",
+    "family": "cellpose4_deep",
+    "encoder": "cellpose_dino_deep",
+    "decoder": "omnipose",
+    "nout": 3,
+    "channel_model_class": "omnishim.models.OmniCellposeModel",
+    "params": {
+      "diameter": 30.0,
+      "cellprob_threshold": 0.0,
+      "flow_threshold": 0.4,
+      "min_size": 15
+    },
+    "params_source": "family:cellpose4_deep",
+    "load_seconds": 3.28,
+    "eval_seconds": 3.29,
+    "mask_shape": [
+      2048,
+      2048
+    ],
+    "mask_dtype": "int32",
+    "n_channels": 25,
+    "nonempty": true,
+    "gpu": "NVIDIA GeForce RTX 5090"
+  }
+}

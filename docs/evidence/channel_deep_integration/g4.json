@@ -1,0 +1,32 @@
+[
+  {
+    "module": "moma_pipeline",
+    "exit": 0,
+    "forbidden": []
+  },
+  {
+    "module": "moma_pipeline.models",
+    "exit": 0,
+    "forbidden": []
+  },
+  {
+    "module": "moma_pipeline.models.engine",
+    "exit": 0,
+    "forbidden": []
+  },
+  {
+    "module": "moma_pipeline.models.defaults",
+    "exit": 0,
+    "forbidden": []
+  },
+  {
+    "module": "omnishim.compat",
+    "exit": 0,
+    "forbidden": []
+  },
+  {
+    "module": "omnishim.compat.moma",
+    "exit": 0,
+    "forbidden": []
+  }
+]

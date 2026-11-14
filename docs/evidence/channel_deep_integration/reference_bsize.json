@@ -1,0 +1,21 @@
+{
+  "route": "evaluate_channels.DeepPredictor reference",
+  "sample_id": "channel_data_train_1__fov_0_BF_t_5",
+  "run_net_calls": [
+    {
+      "bsize": 384,
+      "batch_size": 8,
+      "tile_overlap": 0.1,
+      "augment": false
+    }
+  ],
+  "identical": true,
+  "seconds": 10.693022400024347,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "params": {
+    "diameter": 30.0,
+    "cellprob_threshold": 0.0,
+    "flow_threshold": 0.4,
+    "min_size": 15
+  }
+}

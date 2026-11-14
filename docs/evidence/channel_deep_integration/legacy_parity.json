@@ -1,0 +1,66 @@
+[
+  {
+    "tag": "seqa",
+    "mode": "default",
+    "kwargs_before": {
+      "diameter": 60,
+      "cellprob_threshold": 0,
+      "flow_threshold": 0.4,
+      "min_size": 1000
+    },
+    "kwargs_after": {
+      "diameter": 60,
+      "cellprob_threshold": 0,
+      "flow_threshold": 0.4,
+      "min_size": 1000
+    },
+    "count_before": 25,
+    "count_after": 25,
+    "mask_sha256_before": "92706571638d62797ac9c53f6fb32ec5b03da051939a2df501c4a98e4f014d07",
+    "mask_sha256_after": "92706571638d62797ac9c53f6fb32ec5b03da051939a2df501c4a98e4f014d07",
+    "identical": true
+  },
+  {
+    "tag": "seqa",
+    "mode": "empty",
+    "kwargs_before": {},
+    "kwargs_after": {},
+    "count_before": 25,
+    "count_after": 25,
+    "mask_sha256_before": "602938c171fb33d9ddb7c090a238bb2c331e2a7ec29330403470d1953bb8f9e5",
+    "mask_sha256_after": "602938c171fb33d9ddb7c090a238bb2c331e2a7ec29330403470d1953bb8f9e5",
+    "identical": true
+  },
+  {
+    "tag": "tie",
+    "mode": "default",
+    "kwargs_before": {
+      "diameter": 60,
+      "cellprob_threshold": 0,
+      "flow_threshold": 0.4,
+      "min_size": 1000
+    },
+    "kwargs_after": {
+      "diameter": 60,
+      "cellprob_threshold": 0,
+      "flow_threshold": 0.4,
+      "min_size": 1000
+    },
+    "count_before": 27,
+    "count_after": 27,
+    "mask_sha256_before": "0e341fce52aa3d97647dd450c14df6ac4ba763be7375d509d1861c0e4c68889b",
+    "mask_sha256_after": "0e341fce52aa3d97647dd450c14df6ac4ba763be7375d509d1861c0e4c68889b",
+    "identical": true
+  },
+  {
+    "tag": "tie",
+    "mode": "empty",
+    "kwargs_before": {},
+    "kwargs_after": {},
+    "count_before": 27,
+    "count_after": 27,
+    "mask_sha256_before": "464038af834ad0dcfa53f26b31e8a71b3a8a7e3506e77d08da3b52d796000afb",
+    "mask_sha256_after": "464038af834ad0dcfa53f26b31e8a71b3a8a7e3506e77d08da3b52d796000afb",
+    "identical": true
+  }
+]

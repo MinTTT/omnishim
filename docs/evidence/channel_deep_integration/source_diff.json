@@ -1,0 +1,138 @@
+[
+  {
+    "project": "omnishim",
+    "path": "docs/CHANNEL_DEEP_INTEGRATION.md",
+    "status": "added",
+    "added_lines": 183,
+    "removed_lines": 0,
+    "sha256": "2d34d9cdb791d8be952698e2bf235d9ca7b505157e2b15ea7b894253e495deb4"
+  },
+  {
+    "project": "omnishim",
+    "path": "docs/MODELS.md",
+    "status": "changed",
+    "added_lines": 43,
+    "removed_lines": 1,
+    "sha256": "0b744ab2544dcf900d0d73480051e984c84fd3363a14a2402546855d201b5a04"
+  },
+  {
+    "project": "omnishim",
+    "path": "README.md",
+    "status": "added",
+    "added_lines": 257,
+    "removed_lines": 0,
+    "sha256": "b20292a45fcc83a188a8c1e025375257ecb9def6b5fa3529de717af66719c5f6"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/checkpoints.py",
+    "status": "changed",
+    "added_lines": 181,
+    "removed_lines": 25,
+    "sha256": "04596bd43f9d00e4fb8ba0d02b9c6b892769abd7ff7083715b40061909919b63"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/cli.py",
+    "status": "changed",
+    "added_lines": 1,
+    "removed_lines": 1,
+    "sha256": "223404a0c31161caa884888977ffc73dc7af54e2b8b142ad687b9b6a77aac1f2"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/compat/moma.py",
+    "status": "changed",
+    "added_lines": 199,
+    "removed_lines": 10,
+    "sha256": "2ebbf054ce23edcabba0d4cbc34feba8e0033ed4aa05971f494c1995005685d8"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/core/types.py",
+    "status": "changed",
+    "added_lines": 10,
+    "removed_lines": 1,
+    "sha256": "ad656b3d1ac210b42936caceb7fc22f66e5d3a84400577d19d63989558966569"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/encoders/__init__.py",
+    "status": "changed",
+    "added_lines": 3,
+    "removed_lines": 2,
+    "sha256": "a3768289b5fcf55bdba266b0f3612803c22216d77a7eb23c8fd1fae7eccc81cc"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/encoders/dino_deep.py",
+    "status": "added",
+    "added_lines": 395,
+    "removed_lines": 0,
+    "sha256": "4627702b0fe4bda1d728203c7acded94b7b39b402cffcf48292421751ee45f61"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/models.py",
+    "status": "changed",
+    "added_lines": 94,
+    "removed_lines": 4,
+    "sha256": "01e82778a5a91f2d15d8d900a3c2ef449de6e29279350cdaba13f8e2c449b94d"
+  },
+  {
+    "project": "omnishim",
+    "path": "src/omnishim/pipeline.py",
+    "status": "changed",
+    "added_lines": 17,
+    "removed_lines": 4,
+    "sha256": "ad2d5737147c6e113b9b6bd5720b42916371702b37fd848bd377d9e525b40b5b"
+  },
+  {
+    "project": "omnishim",
+    "path": "tests/test_deep_channel.py",
+    "status": "added",
+    "added_lines": 82,
+    "removed_lines": 0,
+    "sha256": "7bd9812421aa0652f94c3e5d9fda2877a3a3c56f099c126bda9345d64aae9c11"
+  },
+  {
+    "project": "Moma_pipeline",
+    "path": "README.md",
+    "status": "changed",
+    "added_lines": 24,
+    "removed_lines": 0,
+    "sha256": "1025c4f4c9947e8489f13c1e85a2a6ce464e788c36bc0e9f80df1725d77b9239"
+  },
+  {
+    "project": "Moma_pipeline",
+    "path": "src/moma_pipeline/detection/pipeline.py",
+    "status": "changed",
+    "added_lines": 9,
+    "removed_lines": 2,
+    "sha256": "9ccbe5dd2f80932d1348ab49167f9362765e457448313b5251ffe798812fd1f5"
+  },
+  {
+    "project": "Moma_pipeline",
+    "path": "src/moma_pipeline/models/__init__.py",
+    "status": "changed",
+    "added_lines": 1,
+    "removed_lines": 0,
+    "sha256": "3b43793321003005638a5e1330c40e82d95aac04b820371bc581a44f6784e88a"
+  },
+  {
+    "project": "Moma_pipeline",
+    "path": "src/moma_pipeline/models/defaults.py",
+    "status": "changed",
+    "added_lines": 29,
+    "removed_lines": 2,
+    "sha256": "66ce596039688cdf557a01dbebec4e8e2087f4bef98b0919bbd9ff9112ea599b"
+  },
+  {
+    "project": "Moma_pipeline",
+    "path": "src/moma_pipeline/models/engine.py",
+    "status": "changed",
+    "added_lines": 19,
+    "removed_lines": 7,
+    "sha256": "eaa9121e8eb53fda01fe34809d7eff68a21e4156bb465c0559c13a68c7dedc0f"
+  }
+]

@@ -1,0 +1,1312 @@
+{
+ "roots": [
+  "G:/python_code/Moma_cellPose/CPModels"
+ ],
+ "catalog_dirs": [
+  "F:\\CPModels"
+ ],
+ "catalog_files": 63,
+ "n_files": 132,
+ "rows": [
+  {
+   "path": "f:\\cpmodels\\baselines\\cellpose3\\bact_phase_cp3",
+   "bytes": 26564987,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.27
+  },
+  {
+   "path": "f:\\cpmodels\\baselines\\cellpose3\\cyto3",
+   "bytes": 26566255,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.22
+  },
+  {
+   "path": "f:\\cpmodels\\baselines\\cellpose3\\size_cyto3.npy",
+   "bytes": 3627,
+   "format": "skipped(non-checkpoint ext .npy)",
+   "seconds": 0.0
+  },
+  {
+   "path": "f:\\cpmodels\\baselines\\dinov3\\model.safetensors",
+   "bytes": 1212548648,
+   "format": "safetensors",
+   "n_keys": 366,
+   "refine_keys": 0,
+   "seconds": 0.02
+  },
+  {
+   "path": "f:\\cpmodels\\baselines\\dinov3\\model.source.json",
+   "bytes": 850,
+   "format": "skipped(non-checkpoint ext .json)",
+   "seconds": 0.0
+  },
+  {
+   "path": "f:\\cpmodels\\baselines\\finetuned\\cp3_finetuned_r002_epoch250",
+   "bytes": 26564792,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.23
+  },
+  {
+   "path": "f:\\cpmodels\\baselines\\finetuned\\omni_finetuned_r002_epoch250",
+   "bytes": 26564242,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 311,
+   "seconds": 0.2
+  },
+  {
+   "path": "f:\\cpmodels\\baselines\\omnipose\\bact_phase_omnitorch_0",
+   "bytes": 26556243,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 311,
+   "seconds": 0.3
+  },
+  {
+   "path": "f:\\cpmodels\\cellpose_cells_20250626",
+   "bytes": 1218644531,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 1.07
+  },
+  {
+   "path": "f:\\cpmodels\\cellpose_cells_20250715",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.68
+  },
+  {
+   "path": "f:\\cpmodels\\cellpose_cells_20250716",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.67
+  },
+  {
+   "path": "f:\\cpmodels\\cellpose_cells_20250716-2",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.66
+  },
+  {
+   "path": "f:\\cpmodels\\cellpose_cells_20260525",
+   "bytes": 609388227,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.78
+  },
+  {
+   "path": "f:\\cpmodels\\cellpose_sidegrooves_20250708-2",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.75
+  },
+  {
+   "path": "f:\\cpmodels\\cellpose_sidegrooves_20250716",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.65
+  },
+  {
+   "path": "f:\\cpmodels\\cp_20240722_channel_3",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.18
+  },
+  {
+   "path": "f:\\cpmodels\\cp_20240722_channel_4",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.39
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240731_v3",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.15
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240803_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.24
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240917_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.29
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240924_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.27
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240925_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.22
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240925_v2",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.27
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240925_v3",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.25
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240925_v4",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.22
+  },
+  {
+   "path": "f:\\cpmodels\\cpmodel_cells_20240925_v5",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.18
+  },
+  {
+   "path": "f:\\cpmodels\\cpsam",
+   "bytes": 1233587898,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 348,
+   "seconds": 1.12
+  },
+  {
+   "path": "f:\\cpmodels\\finetuned_model_guv",
+   "bytes": 609385315,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.67
+  },
+  {
+   "path": "f:\\cpmodels\\models\\cellpose_cells_20260524_v1",
+   "bytes": 609388227,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.69
+  },
+  {
+   "path": "f:\\cpmodels\\models\\cellpose_cells_20260525",
+   "bytes": 609388227,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.63
+  },
+  {
+   "path": "f:\\cpmodels\\models\\cellpose_cells_20260525_best",
+   "bytes": 609390007,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.84
+  },
+  {
+   "path": "f:\\cpmodels\\models\\cpbase_cells_dev_20260816",
+   "bytes": 1218646731,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 1.04
+  },
+  {
+   "path": "f:\\cpmodels\\models\\cpbase_cells_dev_20260816_best",
+   "bytes": 1218648575,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 1.05
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_cellpose_dev_20260904_s20260904",
+   "bytes": 1213994820,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 1.57
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_cellpose_dev_20260904_s20260904_best",
+   "bytes": 1213996715,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 1.32
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_cellpose_v2_20260912_s20260904",
+   "bytes": 1213994441,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 1.19
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_cellpose_v2_20260912_s20260904_best",
+   "bytes": 1213996336,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 1.18
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_dev_20260904_s20260904",
+   "bytes": 1213995167,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.3
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_dev_20260904_s20260904_best",
+   "bytes": 1213997067,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.2
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_t21_dev_20260905_s20260904",
+   "bytes": 1214783631,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.25
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_t21_dev_20260905_s20260904_best",
+   "bytes": 1214785531,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.22
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_t2_dev_20260905_s20260904",
+   "bytes": 1214783251,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.26
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_t2_dev_20260905_s20260904_best",
+   "bytes": 1214785151,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.23
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v2_20260912_s20260904_best_heatcorrupt",
+   "bytes": 1213996687,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.26
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v2_20260912_s20260904_heatcorrupt",
+   "bytes": 1213994787,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.32
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v3_20260912_s20260904",
+   "bytes": 1213994787,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.26
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v3_20260912_s20260904_best",
+   "bytes": 1213996687,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.23
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v3_ft20260922_221558_s20260904",
+   "bytes": 1213998207,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.44
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v3_ft20260922_221558_s20260904_best",
+   "bytes": 1214000107,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.31
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v3_ft20260923_000136_s20260904_best",
+   "bytes": 1214000107,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.22
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v4_cellsegall_20261031_s20260904",
+   "bytes": 1213998967,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.27
+  },
+  {
+   "path": "f:\\cpmodels\\models\\dino_omnipose_v4_cellsegall_20261031_s20260904_best",
+   "bytes": 1214000867,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 1.4
+  },
+  {
+   "path": "f:\\cpmodels\\models\\omni_cells_dev_20260816",
+   "bytes": 1218641489,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 1.02
+  },
+  {
+   "path": "f:\\cpmodels\\models\\omni_cells_dev_20260816_best",
+   "bytes": 1218643274,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 1.06
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_cellpose_dev_20260904_s20260904",
+   "bytes": 1218650355,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 1.05
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_cellpose_dev_20260904_s20260904_best",
+   "bytes": 1218652135,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.94
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_omnipose_dev_20260904_s20260904",
+   "bytes": 1218650637,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.99
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_omnipose_dev_20260904_s20260904_best",
+   "bytes": 1218652422,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 1.01
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_omnipose_t21_dev_20260905_s20260904",
+   "bytes": 1219045857,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 1.02
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_omnipose_t21_dev_20260905_s20260904_best",
+   "bytes": 1219047642,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 1.0
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_omnipose_t2_dev_20260905_s20260904",
+   "bytes": 1219045500,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 1.09
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sam_omnipose_t2_dev_20260905_s20260904_best",
+   "bytes": 1219047285,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.95
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sidegrooves_cpm_20260701_best",
+   "bytes": 609390363,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.85
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sidegrooves_cpm_20260702",
+   "bytes": 609388583,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.71
+  },
+  {
+   "path": "f:\\cpmodels\\models\\sidegrooves_cpm_20260702_best",
+   "bytes": 609390363,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.72
+  },
+  {
+   "path": "f:\\cpmodels\\sidegrooves_cpm_20260701",
+   "bytes": 609388583,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.73
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\cellpose3\\bact_phase_cp3",
+   "bytes": 26564987,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\cellpose3\\cyto3",
+   "bytes": 26566255,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\cellpose3\\size_cyto3.npy",
+   "bytes": 3627,
+   "format": "skipped(non-checkpoint ext .npy)",
+   "seconds": 0.0
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\dinov3\\model.safetensors",
+   "bytes": 1212548648,
+   "format": "safetensors",
+   "n_keys": 366,
+   "refine_keys": 0,
+   "seconds": 0.0
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\dinov3\\model.source.json",
+   "bytes": 850,
+   "format": "skipped(non-checkpoint ext .json)",
+   "seconds": 0.0
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\finetuned\\cp3_finetuned_r002_epoch250",
+   "bytes": 26564792,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\finetuned\\omni_finetuned_r002_epoch250",
+   "bytes": 26564242,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 311,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\baselines\\omnipose\\bact_phase_omnitorch_0",
+   "bytes": 26556243,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 311,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cellpose_cells_20250626",
+   "bytes": 1218644531,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cellpose_cells_20250715",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cellpose_cells_20250716",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.06
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cellpose_cells_20250716-2",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cellpose_cells_20260525",
+   "bytes": 609388227,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cellpose_sidegrooves_20250708-2",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.06
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cellpose_sidegrooves_20250716",
+   "bytes": 609386739,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cp_20240722_channel_3",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cp_20240722_channel_4",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240731_v3",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240803_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240917_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240924_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240925_v1",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240925_v2",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240925_v3",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240925_v4",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpmodel_cells_20240925_v5",
+   "bytes": 26561372,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": false,
+   "n_keys": 313,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\cpsam",
+   "bytes": 1233587898,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 348,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\finetuned_model_guv",
+   "bytes": 609385315,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\cellpose_cells_20260524_v1",
+   "bytes": 609388227,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.11
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\cellpose_cells_20260525",
+   "bytes": 609388227,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\cellpose_cells_20260525_best",
+   "bytes": 609390007,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\cpbase_cells_dev_20260816",
+   "bytes": 1218646731,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\cpbase_cells_dev_20260816_best",
+   "bytes": 1218648575,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_cellpose_dev_20260904_s20260904",
+   "bytes": 1213994820,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_cellpose_dev_20260904_s20260904_best",
+   "bytes": 1213996715,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_cellpose_v2_20260912_s20260904",
+   "bytes": 1213994441,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_cellpose_v2_20260912_s20260904_best",
+   "bytes": 1213996336,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 373,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_dev_20260904_s20260904",
+   "bytes": 1213995167,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_dev_20260904_s20260904_best",
+   "bytes": 1213997067,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_t21_dev_20260905_s20260904",
+   "bytes": 1214783631,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_t21_dev_20260905_s20260904_best",
+   "bytes": 1214785531,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_t2_dev_20260905_s20260904",
+   "bytes": 1214783251,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_t2_dev_20260905_s20260904_best",
+   "bytes": 1214785151,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.06
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v2_20260912_s20260904_best_heatcorrupt",
+   "bytes": 1213996687,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v2_20260912_s20260904_heatcorrupt",
+   "bytes": 1213994787,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v3_20260912_s20260904",
+   "bytes": 1213994787,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v3_20260912_s20260904_best",
+   "bytes": 1213996687,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v3_ft20260922_221558_s20260904",
+   "bytes": 1213998207,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v3_ft20260922_221558_s20260904_best",
+   "bytes": 1214000107,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v3_ft20260923_000136_s20260904_best",
+   "bytes": 1214000107,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v4_cellsegall_20261031_s20260904",
+   "bytes": 1213998967,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\dino_omnipose_v4_cellsegall_20261031_s20260904_best",
+   "bytes": 1214000867,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 374,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\omni_cells_dev_20260816",
+   "bytes": 1218641489,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\omni_cells_dev_20260816_best",
+   "bytes": 1218643274,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_cellpose_dev_20260904_s20260904",
+   "bytes": 1218650355,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_cellpose_dev_20260904_s20260904_best",
+   "bytes": 1218652135,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_omnipose_dev_20260904_s20260904",
+   "bytes": 1218650637,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_omnipose_dev_20260904_s20260904_best",
+   "bytes": 1218652422,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_omnipose_t21_dev_20260905_s20260904",
+   "bytes": 1219045857,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_omnipose_t21_dev_20260905_s20260904_best",
+   "bytes": 1219047642,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_omnipose_t2_dev_20260905_s20260904",
+   "bytes": 1219045500,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sam_omnipose_t2_dev_20260905_s20260904_best",
+   "bytes": 1219047285,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": true,
+   "W2": true,
+   "n_keys": 351,
+   "seconds": 0.05
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sidegrooves_cpm_20260701_best",
+   "bytes": 609390363,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sidegrooves_cpm_20260702",
+   "bytes": 609388583,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\models\\sidegrooves_cpm_20260702_best",
+   "bytes": 609390363,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.04
+  },
+  {
+   "path": "g:\\python_code\\moma_cellpose\\cpmodels\\sidegrooves_cpm_20260701",
+   "bytes": 609388583,
+   "format": "torch-zip(mmap)",
+   "refine_keys": 0,
+   "omni_marker": false,
+   "W2": true,
+   "n_keys": 350,
+   "seconds": 0.05
+  }
+ ]
+}

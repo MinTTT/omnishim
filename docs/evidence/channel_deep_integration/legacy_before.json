@@ -1,0 +1,48 @@
+[
+  {
+    "tag": "seqa",
+    "mode": "default",
+    "kwargs": {
+      "diameter": 60,
+      "cellprob_threshold": 0,
+      "flow_threshold": 0.4,
+      "min_size": 1000
+    },
+    "count": 25,
+    "seconds": 5.338438200065866,
+    "filename": "seqa_default.npy",
+    "mask_sha256": "92706571638d62797ac9c53f6fb32ec5b03da051939a2df501c4a98e4f014d07"
+  },
+  {
+    "tag": "seqa",
+    "mode": "empty",
+    "kwargs": {},
+    "count": 25,
+    "seconds": 4.048466200008988,
+    "filename": "seqa_empty.npy",
+    "mask_sha256": "602938c171fb33d9ddb7c090a238bb2c331e2a7ec29330403470d1953bb8f9e5"
+  },
+  {
+    "tag": "tie",
+    "mode": "default",
+    "kwargs": {
+      "diameter": 60,
+      "cellprob_threshold": 0,
+      "flow_threshold": 0.4,
+      "min_size": 1000
+    },
+    "count": 27,
+    "seconds": 2.6767303999513388,
+    "filename": "tie_default.npy",
+    "mask_sha256": "0e341fce52aa3d97647dd450c14df6ac4ba763be7375d509d1861c0e4c68889b"
+  },
+  {
+    "tag": "tie",
+    "mode": "empty",
+    "kwargs": {},
+    "count": 27,
+    "seconds": 3.738536800025031,
+    "filename": "tie_empty.npy",
+    "mask_sha256": "464038af834ad0dcfa53f26b31e8a71b3a8a7e3506e77d08da3b52d796000afb"
+  }
+]

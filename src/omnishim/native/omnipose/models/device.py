@@ -1,0 +1,12 @@
+# Modified by omnishim: vendored imports; see VENDORED.json and tools/vendor_native.py.
+from __future__ import annotations
+
+from omnishim.native._vendor.ocdkit.utils.gpu import to_device, from_device
+
+
+def _to_device(self, x):
+    return to_device(x, self.device)
+
+
+def _from_device(self, X):
+    return from_device(X)

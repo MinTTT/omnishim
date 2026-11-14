@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omnishim"
+version = "0.5.0"
+description = "Standalone Omnipose/Eikonal cell segmentation on top of Cellpose with pluggable encoder backbones and mask decoders"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "omnishim contributors" }]
+keywords = ["cellpose", "omnipose", "segmentation", "microscopy", "mother-machine", "eikonal"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: BSD License",
+  "Topic :: Scientific/Engineering :: Image Processing",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "numpy>=1.24",
+  "torch>=2.3",
+  "torchvision>=0.15",
+  "scipy>=1.9",
+  "scikit-image>=0.20",
+  "fastremap>=1.13",
+  "numba>=0.57",
+  "cellpose>=4.2.0,<5",
+  "scikit-learn>=1.2",
+]
+
+[project.optional-dependencies]
+viewer = ["napari>=0.5", "magicgui>=0.7", "PyQt6"]
+# optional accelerators for native Omnipose; omnishim has fallbacks (see native/_vendor)
+native = ["edt", "dbscan", "ncolor"]
+dev = ["pytest>=7", "pytest-timeout>=2"]
+all = ["omnishim[viewer,native,dev]"]
+
+[project.scripts]
+omnishim = "omnishim.cli:main"
+omnishim-viewer = "omnishim.viewer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["omnishim*"]
+
+[tool.setuptools.package-data]
+omnishim = ["py.typed", "native/VENDORED.json", "native/LICENSES/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+  "slow: long-running tests",
+  "gpu: requires a CUDA device",
+  "weights: requires real checkpoints from a models directory",
+  "viewer: requires napari/Qt",
+]

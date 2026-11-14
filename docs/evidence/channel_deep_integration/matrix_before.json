@@ -1,0 +1,122 @@
+{
+  "root": "C:/Users/pan_c/AppData/Local/Temp/claude/af0484278e977e19/63c68f84-934f-4be4-bd6b-abd5946b1162/scratchpad/snapshot_20261113/omnishim",
+  "default_channel_model": "cellpose_sideGrooves_20250708-2",
+  "rows": [
+    {
+      "label": "A legacy, no params",
+      "engine_params": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "eval_kwargs": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "source": "n/a(AttributeError)"
+    },
+    {
+      "label": "B legacy, {} (MomaFOV-style)",
+      "engine_params": {},
+      "eval_kwargs": {},
+      "source": "n/a(AttributeError)"
+    },
+    {
+      "label": "C legacy, explicit",
+      "engine_params": {
+        "diameter": 45,
+        "min_size": 7
+      },
+      "eval_kwargs": {
+        "diameter": 45,
+        "min_size": 7
+      },
+      "source": "n/a(AttributeError)"
+    },
+    {
+      "label": "D deep, no params",
+      "engine_params": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "eval_kwargs": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "source": "n/a(AttributeError)"
+    },
+    {
+      "label": "E deep, {} (MomaFOV-style)",
+      "engine_params": {},
+      "eval_kwargs": {},
+      "source": "n/a(AttributeError)"
+    },
+    {
+      "label": "F deep, explicit",
+      "engine_params": {
+        "diameter": 45,
+        "min_size": 7
+      },
+      "eval_kwargs": {
+        "diameter": 45,
+        "min_size": 7
+      },
+      "source": "n/a(AttributeError)"
+    },
+    {
+      "label": "G moma_pipeline default (no params)",
+      "channel_model_path": "cellpose_sideGrooves_20250708-2",
+      "engine_params": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "eval_kwargs": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "source": "n/a"
+    },
+    {
+      "label": "H moma_pipeline rollback path (no params)",
+      "channel_model_path": "cellpose_sideGrooves_20250708-2",
+      "engine_params": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "eval_kwargs": {
+        "diameter": 60,
+        "cellprob_threshold": 0,
+        "flow_threshold": 0.4,
+        "min_size": 1000
+      },
+      "source": "n/a"
+    },
+    {
+      "label": "I moma_pipeline default, {} (MomaFOV-created engine)",
+      "channel_model_path": "cellpose_sideGrooves_20250708-2",
+      "engine_params": {},
+      "eval_kwargs": {},
+      "source": "n/a"
+    },
+    {
+      "label": "J moma_pipeline rollback, {} (MomaFOV-created engine)",
+      "channel_model_path": "cellpose_sideGrooves_20250708-2",
+      "engine_params": {},
+      "eval_kwargs": {},
+      "source": "n/a"
+    }
+  ]
+}

@@ -1,0 +1,751 @@
+{
+ "cellpose": "3.1.1.2",
+ "omnipose": "2.0.0",
+ "ocdkit": "0.0.8",
+ "patches": [
+  {
+   "file": "_vendor/torchvf_numerics/__init__.py",
+   "reason": "avoid importing unused torchvf tilers, YAML parsing and vector-field construction"
+  },
+  {
+   "file": "_vendor/ocdkit/array/spatial.py",
+   "reason": "preserve strictly-less-than size removal on scikit-image >=0.20 as well as newer versions"
+  },
+  {
+   "file": "omnipose/logger/__init__.py",
+   "reason": "library logging must not clear root handlers, change other loggers, or require Rich"
+  },
+  {
+   "file": "omnipose/core/fields.py",
+   "reason": "torch.compile needs Triton, absent on Windows; R002 ran with it disabled"
+  },
+  {
+   "file": "omnipose/data/eval.py",
+   "reason": "bioio only handles CZI/OME files, which omnishim does not route here"
+  },
+  {
+   "file": "omnipose/models/train.py",
+   "reason": "RAdam copied from torch_optimizer"
+  },
+  {
+   "file": "omnipose/core/imports.py",
+   "reason": "dbscan package optional, sklearn fallback"
+  },
+  {
+   "file": "omnipose/core/masks.py",
+   "reason": "upstream raises IndexError with fewer than 5 foreground pixels (found in R002)"
+  },
+  {
+   "file": "omnipose/models/eval.py",
+   "reason": "lets the decoder registry reconstruct with exactly the kwargs upstream would use"
+  },
+  {
+   "file": "_vendor/ocdkit/imports.py",
+   "reason": "dask only handles lazy arrays"
+  },
+  {
+   "file": "_vendor/ocdkit/array/transform.py",
+   "reason": "dask only handles lazy arrays"
+  },
+  {
+   "file": "_vendor/ocdkit/io/image.py",
+   "reason": "imagecodecs only needed for path inputs in exotic formats"
+  }
+ ],
+ "files": {
+  "cellpose3/core.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\core.py",
+   "sha256": "400b85bfdc23368af8e866b93df89bc4eaf36b2dc05cd3e53b43706f2199f82f"
+  },
+  "cellpose3/dynamics.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\dynamics.py",
+   "sha256": "254b7a78ae18134f452f4fd046f189f10beae5745ad47821843cd8d102fcf102"
+  },
+  "cellpose3/io.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\io.py",
+   "sha256": "15bb0ad6f87b9a3f4994dfefb96c138c1b3ef4ee07a6367d3475bf75871b369d"
+  },
+  "cellpose3/metrics.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\metrics.py",
+   "sha256": "75a0bf85523fa2a88ce492557b79e6abff068d174a130785f7d5a0bb2e6b97d1"
+  },
+  "cellpose3/models.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\models.py",
+   "sha256": "b3f08d9750032d6574b0f02da1a7e9d88ff458c299996edfe070d9f30a632f46"
+  },
+  "cellpose3/plot.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\plot.py",
+   "sha256": "92bd9c21fc2e5f1990f3149501f5a0f8b7e2b9a5a099c174ae1e42d79a68ed4c"
+  },
+  "cellpose3/resnet_torch.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\resnet_torch.py",
+   "sha256": "463c55cfb75f1ca0361e16ba505b022c62119eb1b588307c796284fb31844b67"
+  },
+  "cellpose3/train.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\train.py",
+   "sha256": "4063f87b849e95ed3112cd533f6fff47a13bbe44224d25351a4c6ed044b70810"
+  },
+  "cellpose3/transforms.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\transforms.py",
+   "sha256": "0ea43fe5cfbc5c63b20d5c8f10a7d4c02047ea91852cc0721414776acdfeee64"
+  },
+  "cellpose3/utils.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\cellpose-3.1.1.2\\cellpose\\utils.py",
+   "sha256": "b19a28f4c511fac0a1139077c19705db8c9d8b874ddadb964f1453b5a10d6e95"
+  },
+  "omnipose/core/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\__init__.py",
+   "sha256": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05"
+  },
+  "omnipose/core/affinity.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\affinity.py",
+   "sha256": "ac79753dc2cc2edd230f31ce86e78460c28e6d8a2c95480b02350b73981c9d2a"
+  },
+  "omnipose/core/diam.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\diam.py",
+   "sha256": "7b831c87a2f55413342022d70a75c080a86d424b8ea95c50431596adc8ad5854"
+  },
+  "omnipose/core/fields.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\fields.py",
+   "sha256": "32e31c503045a0c6a22a155adcc5d1deb0bed93f638548c304eacbcf62a1d5af"
+  },
+  "omnipose/core/flows.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\flows.py",
+   "sha256": "92705d5a953129b65951b7aa8c12737aab7b360e5aeaf735e9f8c84eeb11b337"
+  },
+  "omnipose/core/imports.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\imports.py",
+   "sha256": "59871d55a69c5d4082ec68bff23ae9792317e2ff593239a80d04d15ab1344d93"
+  },
+  "omnipose/core/loss.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\loss.py",
+   "sha256": "0fd9027225e69986ca6d86d4aced735538056c7cfd16e8f8003fb92fb748584e"
+  },
+  "omnipose/core/masks.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\masks.py",
+   "sha256": "541994df0aabc105b9e7619ab22c27012f0db4081a22e62daf74a81395e44399"
+  },
+  "omnipose/core/niter.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\niter.py",
+   "sha256": "f088914feb0dfe65e9727e569ba2bb15418d6849e7cb7cac7d18f8d321e6941e"
+  },
+  "omnipose/core/njit.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\njit.py",
+   "sha256": "440f915f4ff7e6c9c1fceb549462c43ac150e66da556ecfd95b5d58879ddea6c"
+  },
+  "omnipose/core/steps.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\core\\steps.py",
+   "sha256": "002a18a2c35ecb93c3c4d22aae09f24fb282b1eea424a6770e3c126047404f08"
+  },
+  "omnipose/data/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\data\\__init__.py",
+   "sha256": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05"
+  },
+  "omnipose/data/eval.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\data\\eval.py",
+   "sha256": "2f74be3ca3b53f4e83a34eb45b669a290984490ea05ffac2e3a65ea555c9f8f4"
+  },
+  "omnipose/data/imports.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\data\\imports.py",
+   "sha256": "118461721490fcef97ff1ba6901f50f7b02ff1095550bccea85c492bb55cbd35"
+  },
+  "omnipose/data/norm.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\data\\norm.py",
+   "sha256": "c44a565248b8e5b6c52795ccf77cab30b5eebc6d9e9d0fe14825e599ff680d80"
+  },
+  "omnipose/data/sampler.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\data\\sampler.py",
+   "sha256": "ad50c0e45dada5b65c3bfae5336fb000350b4957358c515fc0d29cbe5897fcef"
+  },
+  "omnipose/data/shm.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\data\\shm.py",
+   "sha256": "1c489f1f63c92f10867f86fbf5cee70fb2a9718d65195b6466a0e14857f989fb"
+  },
+  "omnipose/data/train.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\data\\train.py",
+   "sha256": "f9f8f61b0e28416b6602ce65c9c35e2524f815fa504abf5521f97c4108a96d9b"
+  },
+  "omnipose/gpu/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\gpu\\__init__.py",
+   "sha256": "c49c672806272bef5431adc4a1c8475f8b1d29ea054dd0414725fe0a9d228d09"
+  },
+  "omnipose/io/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\io\\__init__.py",
+   "sha256": "23a5b1046b0d21d76be5106388f3a236a6fea5bd1d1dbb7943b41687107301f6"
+  },
+  "omnipose/io/imports.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\io\\imports.py",
+   "sha256": "698e0d279850fcfeaa33dc6b94204b234c88a6213351c616c559acd92657e924"
+  },
+  "omnipose/io/labels.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\io\\labels.py",
+   "sha256": "b8ed470738bbb0d7e84814c61370ece01b496952167a66509e47d4c442a5f674"
+  },
+  "omnipose/io/links.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\io\\links.py",
+   "sha256": "638cb5b9a791c4f78a088def9761fb0e6089088774077f673fb8866e446f3429"
+  },
+  "omnipose/io/lists.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\io\\lists.py",
+   "sha256": "68da50b14190d2af4ff4265e3aad0e2f55e82f0de6cf537eb83cf4630563663a"
+  },
+  "omnipose/logger/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\logger\\__init__.py",
+   "sha256": "55d384a9b2f35df57c2227fe762c567a4a625d8955581b104788579f3a349cb1"
+  },
+  "omnipose/metrics/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\metrics\\__init__.py",
+   "sha256": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05"
+  },
+  "omnipose/metrics/imports.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\metrics\\imports.py",
+   "sha256": "88caa8001acc96bfb0424d5d634fa911b5b823565ad491360633d0350afd0891"
+  },
+  "omnipose/metrics/loss.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\metrics\\loss.py",
+   "sha256": "e17b498556cdb451b67fd28bb5b73bc197486d3c656b3356cbcd09eaef742985"
+  },
+  "omnipose/metrics/scores.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\metrics\\scores.py",
+   "sha256": "9f0dde4a2e46a62ec143fa1e0fa6536acec0a0540fb691f4db5b8002952c3a70"
+  },
+  "omnipose/models/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\__init__.py",
+   "sha256": "e72ba4e3a50ee07be16a5f3ca4790be645c88fe42d6573606b3ddf5d1facecaa"
+  },
+  "omnipose/models/device.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\device.py",
+   "sha256": "3107846f3238880763ec11dd6f716da99b1eb7f38e8a8385df421dee8568f91d"
+  },
+  "omnipose/models/eval.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\eval.py",
+   "sha256": "5131311eb048dc8c5f1299dec673fccdade7ddf0674a24a3477e06c07ce020bb"
+  },
+  "omnipose/models/helpers.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\helpers.py",
+   "sha256": "fbfd9776b5c9463a660e5b04737d50e3172d423cb15527530ccb65a2b74140b0"
+  },
+  "omnipose/models/imports.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\imports.py",
+   "sha256": "13bda9e7ff52e835a95006c0710f4d9d497657deb730f061184427117bc31a29"
+  },
+  "omnipose/models/logging.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\logging.py",
+   "sha256": "03c87916f80b0ada51dc0eef05a78c6cc24e6661b7f190f413e773255c1d8a8e"
+  },
+  "omnipose/models/registry.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\registry.py",
+   "sha256": "daad9062dc7d37072ac40fb4607bd9bff5a83c741508b83591c062e1217c4925"
+  },
+  "omnipose/models/run.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\run.py",
+   "sha256": "a683fc868fc5a684fcba75b1b50a2245085a3ccb0da48b0630874f569f6a4428"
+  },
+  "omnipose/models/run_metadata.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\run_metadata.py",
+   "sha256": "f0e2d654b03051e495d5035b6740e54aec3015fca989ded2cd5f8c6e40004d56"
+  },
+  "omnipose/models/train.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\models\\train.py",
+   "sha256": "ff07ec02ff38de7c31bfddfda19aafab6368b182726b9aa953173bf3f3fe272c"
+  },
+  "omnipose/networks/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\networks\\__init__.py",
+   "sha256": "b408c2628ba8674371b7dab89ce3bc57b70cae2bb369f042f32598ee3febdc6d"
+  },
+  "omnipose/networks/network.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\networks\\network.py",
+   "sha256": "1de1a434f41bb8cfb91d0e02bd1b7cf103537408d2ca85d4383b08ea1a908ff6"
+  },
+  "omnipose/pkg/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\pkg\\__init__.py",
+   "sha256": "c53249c4fa2d90704a20cd2a7f27e6178f50a15b00f8d259785c22302e435278"
+  },
+  "omnipose/transforms/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\transforms\\__init__.py",
+   "sha256": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05"
+  },
+  "omnipose/transforms/augment.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\transforms\\augment.py",
+   "sha256": "efc08b325b68b081acd364be558206206a8064f7e2b9ebd465b5432e5553d335"
+  },
+  "omnipose/transforms/axes.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\transforms\\axes.py",
+   "sha256": "ebed3f9144bd99e29e942624ba8c02a82958ae26b6de8dfa4cae4ce01e13b1f2"
+  },
+  "omnipose/transforms/imports.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\transforms\\imports.py",
+   "sha256": "412f8a53c917c498b4124487ae28891c5cee6358e870ed92fda7d2f8f6b605cf"
+  },
+  "omnipose/transforms/shape.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\transforms\\shape.py",
+   "sha256": "f386604ad31c438d70c3c7de5b0328ef0773f5fe5935e027a4e234e21015e97a"
+  },
+  "omnipose/transforms/stacks.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\transforms\\stacks.py",
+   "sha256": "5aac941586a0f5d2df8bc04b026fd4f198b2b58253a840cb97ac7f0cfd6a9fc0"
+  },
+  "omnipose/transforms/tiles.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\transforms\\tiles.py",
+   "sha256": "c2edfe1e6e028a79315f487f10b8631e81c37dc4a7a41f000569584a2887728b"
+  },
+  "omnipose/utils/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\utils\\__init__.py",
+   "sha256": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05"
+  },
+  "omnipose/utils/imports.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\utils\\imports.py",
+   "sha256": "2f3c56d2e6c9b0186c3be015b3c3844f9037b17989d0040162212b7a99435b23"
+  },
+  "omnipose/utils/morph.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\utils\\morph.py",
+   "sha256": "a3b95861758aeb68765c3c9bcaac07056d35fe9c02f5ba74d3f234c36d5b411d"
+  },
+  "omnipose/utils/neighbor.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\utils\\neighbor.py",
+   "sha256": "dd913c52120902a4cb5658f37d55e62ca0ebc8eab4e90653c9cd615e485abce7"
+  },
+  "omnipose/utils/njit.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\utils\\njit.py",
+   "sha256": "8436e6120dc3e96454cbb1711b4eb28ceee5a9d3c5e6c7645e88e62f7ac53070"
+  },
+  "omnipose/utils/stitch.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\utils\\stitch.py",
+   "sha256": "9d5c1835998f19ff6f0fab1a41cbdec4111ae5ae2316aa942bcb8276e4af0931"
+  },
+  "omnipose/kwargs.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\kwargs.py",
+   "sha256": "b76326dd6416ed62d418ee42761325755fafb5cdc1a5fb8c187c26ed9a482664"
+  },
+  "omnipose/__init__.py": {
+   "source": "G:\\python_code\\Moma_cellPose\\reference_code\\omnipose-main\\src\\omnipose\\__init__.py",
+   "sha256": "ec8e4ab18946e3bb92815bb52dc5825e03a1de5a69cefcb59aa0d98212649f26"
+  },
+  "_vendor/ocdkit/load/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\load\\__init__.py",
+   "sha256": "6fcddd76d34da0d9dcc3373a20392532631bdc597595e5f130fd9ce5907d09b1"
+  },
+  "_vendor/ocdkit/load/module.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\load\\module.py",
+   "sha256": "7f006b8cff21b5e57dc116dec001fc27e4154843b9d9891e20f0000174f9d2bf"
+  },
+  "_vendor/ocdkit/load/object.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\load\\object.py",
+   "sha256": "d208ad440e91109bdcdd7840b2174532d1a89c4db6f3277d064fc59e77202a5f"
+  },
+  "_vendor/ocdkit/array/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\__init__.py",
+   "sha256": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9"
+  },
+  "_vendor/ocdkit/array/convert.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\convert.py",
+   "sha256": "254729319906e39447bfa06dfe6bf03b092ad1d20f8f940894ff33ca5a5e0fca"
+  },
+  "_vendor/ocdkit/array/filters.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\filters.py",
+   "sha256": "3c74a81788d90c76a129b1b8ef31ceefb1d65a6013ef3922acdbc862f1889392"
+  },
+  "_vendor/ocdkit/array/imports.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\imports.py",
+   "sha256": "5f52662564a0d59cb9dd4eb1bf0c3ad03d3fb4cf04b9a7e81227a78583d6a523"
+  },
+  "_vendor/ocdkit/array/index.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\index.py",
+   "sha256": "3291224ddbed99b4c9e783788c18b881b57d21567fb49c3741dc45321b0f7021"
+  },
+  "_vendor/ocdkit/array/morphology.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\morphology.py",
+   "sha256": "3a1814ee6a1581a50c1ccdafb65ffb560dfdbdf54d766aa9a82fe04a0dc35986"
+  },
+  "_vendor/ocdkit/array/normalize.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\normalize.py",
+   "sha256": "12e3d0dd8ac07379c92f50cd6bfb96a2487955f2c201841ea5a9dc8d78c3e53c"
+  },
+  "_vendor/ocdkit/array/ops.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\ops.py",
+   "sha256": "d1d6292ebca48c035e7dcd80ed2b94338cc090e83cc4c4a1fa1925366d9206f0"
+  },
+  "_vendor/ocdkit/array/parallel.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\parallel.py",
+   "sha256": "79e52197411dd4ea4cda27edfa0e9462d0eb65edec153b11e3ade87ec767cd4a"
+  },
+  "_vendor/ocdkit/array/spatial.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\spatial.py",
+   "sha256": "15a81bc8439b7fe34bc8ca778800f04b68d7809c2271dbace86670b4bbbd7665"
+  },
+  "_vendor/ocdkit/array/transform.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\transform.py",
+   "sha256": "014df41dbee8e30a365bbe192cd62d301072623d4ce003680c1e18c31e4e1a23"
+  },
+  "_vendor/ocdkit/array/union_find.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\union_find.py",
+   "sha256": "6e76ce2efc09a6dffab47d534c400e6f57a3e7d3d090974100e43aa225194f69"
+  },
+  "_vendor/ocdkit/array/warp.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\array\\warp.py",
+   "sha256": "0f3141d45cdd42eecb13a6e413daac7cf3e5d0de06e9b3bb27ca65ccf2220030"
+  },
+  "_vendor/ocdkit/measure/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\measure\\__init__.py",
+   "sha256": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9"
+  },
+  "_vendor/ocdkit/measure/bbox.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\measure\\bbox.py",
+   "sha256": "07fb2dc4d554d6259aee9bcad02b5a86f86b9e9d420f2e779eba97d4e05a3782"
+  },
+  "_vendor/ocdkit/measure/diameter.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\measure\\diameter.py",
+   "sha256": "2702330d202e4a07d4ffb8c4bd6fedc29fd3cab7068db10010f009e5be377008"
+  },
+  "_vendor/ocdkit/measure/imports.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\measure\\imports.py",
+   "sha256": "3c20b5706ec02778b5312993d690205d60b18ea9c2582a545c9ddbc1d92bfad9"
+  },
+  "_vendor/ocdkit/measure/medoid.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\measure\\medoid.py",
+   "sha256": "a73e561c167a65b88d4bc1979157643a4bf8573faa878b716121853bb7a9652b"
+  },
+  "_vendor/ocdkit/measure/metrics.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\measure\\metrics.py",
+   "sha256": "e9bd582b4478a65636433182e9f25524d2841fd234e7e5efd3112399dd5e566a"
+  },
+  "_vendor/ocdkit/utils/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\utils\\__init__.py",
+   "sha256": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9"
+  },
+  "_vendor/ocdkit/utils/gpu.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\utils\\gpu.py",
+   "sha256": "4203beaf06f7f36cf000c1b0584f7a83f06f68d99cffbe502c717912539fae8f"
+  },
+  "_vendor/ocdkit/utils/kwargs.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\utils\\kwargs.py",
+   "sha256": "790bd5aae7971cb74464029ec6f525c534d2ea1afab4db0772cdb880fe28cae5"
+  },
+  "_vendor/ocdkit/utils/collections.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\utils\\collections.py",
+   "sha256": "5db7ffca668d88b52fdaba1ce4c697354c23413448d190712aff18e7b9c6ac63"
+  },
+  "_vendor/ocdkit/utils/paths.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\utils\\paths.py",
+   "sha256": "e227fe3a9435dd3ab3456ede5fe6915118c224ef49867088f4a1222fb43e1905"
+  },
+  "_vendor/ocdkit/io/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\io\\__init__.py",
+   "sha256": "fa281e011d8987bde27e0465fac875211a782a56fabaeef6baa300451218d7cc"
+  },
+  "_vendor/ocdkit/io/image.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\io\\image.py",
+   "sha256": "3c086e1b6a0eb083a862d0bf42c1d9531aa233459ab384725ccf7dc0c4395532"
+  },
+  "_vendor/ocdkit/io/imports.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\io\\imports.py",
+   "sha256": "5cc44a22571526019e8b84f742eebac7462328315025ba6976043be4b73ba68c"
+  },
+  "_vendor/ocdkit/io/path.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\io\\path.py",
+   "sha256": "699ca21a53e6eed06785c4348436f36469498190a91963228b81c78e93673023"
+  },
+  "_vendor/ocdkit/io/result.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\io\\result.py",
+   "sha256": "c9c02f1fbf53c064af6848afb7fc99b6e785476eaea43b032eec868a828df9ff"
+  },
+  "_vendor/ocdkit/io/files.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\io\\files.py",
+   "sha256": "b215522b5de135d8cab0f8e1ed04932d2ee8c60bbf2879b251bd317bdd4b8b96"
+  },
+  "_vendor/ocdkit/logging/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\logging\\__init__.py",
+   "sha256": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9"
+  },
+  "_vendor/ocdkit/logging/handler.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\logging\\handler.py",
+   "sha256": "f14c268c6114407b64252440f4f34d6a8b429c02710d3614ae29af1027f798c1"
+  },
+  "_vendor/ocdkit/imports.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\imports.py",
+   "sha256": "d95709564cc7ad12739038d2578ec7254ed0e6cb43517091719b34dfbcced1da"
+  },
+  "_vendor/ocdkit/plot/color.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\plot\\color.py",
+   "sha256": "6d05fd4baa51101bd83559d2c57ee6ee769db84f3452fd93dc90ae20e3d7a60a"
+  },
+  "_vendor/ocdkit/plot/imports.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\ocdkit\\plot\\imports.py",
+   "sha256": "bbfe0dd311a7c7e12e659efa0905e12d386cb3ef4fce94eb97e0460cd7077f81"
+  },
+  "_vendor/mgen_impl.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\mgen\\rotation_matrix_nd.py",
+   "sha256": "b4d7ea950869561397d90531e185d2070d8041e132fbc80857390dd1f05a85b7"
+  },
+  "_vendor/opensimplex/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\opensimplex\\__init__.py",
+   "sha256": "c5acb2dd4755c6d10a0d617e68a31927f00e53aef14b5c3b24a98df68e3f24d8"
+  },
+  "_vendor/opensimplex/api.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\opensimplex\\api.py",
+   "sha256": "212d8ac2c22bf552ba3b120ffefcc832f9da248adbf2dcb23cf8701851c2ede0"
+  },
+  "_vendor/opensimplex/constants.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\opensimplex\\constants.py",
+   "sha256": "3c4e6737e77bb5e8a218a56d0297e8809b966b0157323858f13d0aafd81ff6d5"
+  },
+  "_vendor/opensimplex/internals.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\opensimplex\\internals.py",
+   "sha256": "aa29e6290a5902e6d308cb8dcf400dedaf4f1e26a81e4855fe671579a0b68d48"
+  },
+  "_vendor/torchvf_numerics/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\__init__.py",
+   "sha256": "218cd2974b63dde0c1e77665752c998f0b8686fd6e6e0544943c37c252e5d058"
+  },
+  "_vendor/torchvf_numerics/affinity.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\affinity.py",
+   "sha256": "bb3cf3dbbffd0d44023677e1d23ba0283382492ae8e84c840483e6452c7ff365"
+  },
+  "_vendor/torchvf_numerics/differentiation/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\differentiation\\__init__.py",
+   "sha256": "e12739c5e7629ae0a57ba5c541b8a91bfc121ebcbac24bf221deab053ffdf9cd"
+  },
+  "_vendor/torchvf_numerics/differentiation/finite_differences.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\differentiation\\finite_differences.py",
+   "sha256": "8059a5ad5add7005943ecdcd8038b6995abd13658eb49f8d7160e0e9c248b362"
+  },
+  "_vendor/torchvf_numerics/differentiation/kernels.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\differentiation\\kernels.py",
+   "sha256": "e5bf660b92a428c4bb91f889ce474dfc8c65c49a62d5b1bd2727b0b06c7db89b"
+  },
+  "_vendor/torchvf_numerics/integration/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\integration\\__init__.py",
+   "sha256": "8e7ef6427028832eec83ddf669797ca4c3140df5c52f843c5db88d4f3b71b0c9"
+  },
+  "_vendor/torchvf_numerics/integration/ivp_int.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\integration\\ivp_int.py",
+   "sha256": "57fb0862f0bbea8649b777cacf4993b246f067dd5631fd699833de29035d11e6"
+  },
+  "_vendor/torchvf_numerics/integration/solvers.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\integration\\solvers.py",
+   "sha256": "2067406a914bf279a08e0f20e07d6b8b609dc94b65a04c9358c21789c162b751"
+  },
+  "_vendor/torchvf_numerics/integration/utils.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\integration\\utils.py",
+   "sha256": "c21f68f8a0befffa054ce0e51b0fe8b6756fc54e0397f4b6aff1454fd1d53526"
+  },
+  "_vendor/torchvf_numerics/interpolation/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\interpolation\\__init__.py",
+   "sha256": "74c2c3f98b1c3623415491afc96d934e85a3d80f56e72f051157ab55794f26e6"
+  },
+  "_vendor/torchvf_numerics/interpolation/functional.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\interpolation\\functional.py",
+   "sha256": "9a25bfbc79a89d7be5b23c6285a49272a773a61b5bb7d5cd5687d281bc08b423"
+  },
+  "_vendor/torchvf_numerics/interpolation/interp_vf.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\interpolation\\interp_vf.py",
+   "sha256": "61c57f2aea1275bb9cb0d98b13d14ce3442e22fdfff1c6d3ccf701f4909e3bc6"
+  },
+  "_vendor/torchvf_numerics/vector_fields.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\numerics\\vector_fields.py",
+   "sha256": "c664886a1f018324ba87b74472413bfea37fa226e0418776bb3070bf9bac2ff3"
+  },
+  "_vendor/torchvf_numerics/_utils/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\__init__.py",
+   "sha256": "3ffa22fe62c7007bd73fe381f853a5e2a56d16c2bc47d98032b3656da42d94c5"
+  },
+  "_vendor/torchvf_numerics/_utils/clustering.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\clustering.py",
+   "sha256": "9958b8d868d50003832ede9db9bf5e61dc1e161ff486da01ec8c4d82c6827f63"
+  },
+  "_vendor/torchvf_numerics/_utils/logger.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\logger.py",
+   "sha256": "a2bdcf13bc9202d2d72aec284575684b09f6531cd77305abd185f27817a178d6"
+  },
+  "_vendor/torchvf_numerics/_utils/tiling/__init__.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\tiling\\__init__.py",
+   "sha256": "701416f53c70f135252ebe3ffe830bbd52e01b13d17eea2908ef34f427da73e4"
+  },
+  "_vendor/torchvf_numerics/_utils/tiling/base.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\tiling\\base.py",
+   "sha256": "159c2490768dc7fb993b55464099509a2e0109b2e3c57dbe2b484add995764ea"
+  },
+  "_vendor/torchvf_numerics/_utils/tiling/dynamic_overlap.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\tiling\\dynamic_overlap.py",
+   "sha256": "d840e224faa1237aa6c6521439e5e2e5558aa677517ae9a791b49fb6ec171461"
+  },
+  "_vendor/torchvf_numerics/_utils/tiling/padding.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\tiling\\padding.py",
+   "sha256": "086328dcfa498fbdcf3415b9f60548f44fd6dc9f3284e6974d3677ea6ced6917"
+  },
+  "_vendor/torchvf_numerics/_utils/tiling/reshape.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\tiling\\reshape.py",
+   "sha256": "f5d39b04d52aa41283ec23c6a688678be7a108f7f16e13d38fc6c19841e1e3db"
+  },
+  "_vendor/torchvf_numerics/_utils/utils.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torchvf\\utils\\utils.py",
+   "sha256": "019534c18dd6481499aa84cd605fafa269782083b8eb22536cccf6b0b4bbba30"
+  },
+  "_vendor/radam.py": {
+   "source": "G:\\miniconda3\\envs\\omni_baseline\\Lib\\site-packages\\torch_optimizer\\radam.py",
+   "sha256": "680deb747f1a15f28c9efda2e8d0848dcdd947f9d13d9ab7ed934f98f0af400e"
+  }
+ },
+ "generated_sha256": {
+  "cellpose3/core.py": "400b85bfdc23368af8e866b93df89bc4eaf36b2dc05cd3e53b43706f2199f82f",
+  "cellpose3/dynamics.py": "254b7a78ae18134f452f4fd046f189f10beae5745ad47821843cd8d102fcf102",
+  "cellpose3/io.py": "15bb0ad6f87b9a3f4994dfefb96c138c1b3ef4ee07a6367d3475bf75871b369d",
+  "cellpose3/metrics.py": "75a0bf85523fa2a88ce492557b79e6abff068d174a130785f7d5a0bb2e6b97d1",
+  "cellpose3/models.py": "b3f08d9750032d6574b0f02da1a7e9d88ff458c299996edfe070d9f30a632f46",
+  "cellpose3/plot.py": "92bd9c21fc2e5f1990f3149501f5a0f8b7e2b9a5a099c174ae1e42d79a68ed4c",
+  "cellpose3/resnet_torch.py": "463c55cfb75f1ca0361e16ba505b022c62119eb1b588307c796284fb31844b67",
+  "cellpose3/train.py": "a35e1f474325803891abb104a153a1289fe7a4c4668b2f5ed9e165a6462a6e15",
+  "cellpose3/transforms.py": "0ea43fe5cfbc5c63b20d5c8f10a7d4c02047ea91852cc0721414776acdfeee64",
+  "cellpose3/utils.py": "b19a28f4c511fac0a1139077c19705db8c9d8b874ddadb964f1453b5a10d6e95",
+  "cellpose3/version.py": "ad5747767e6d04655f149916a0cad76a1f3bd44cd371acc46d8b8ef51ba05717",
+  "cellpose3/__init__.py": "392c731d33596060c4eefd16f4b9729236f87ac52bf47f13d559b7f3dc98642f",
+  "omnipose/kwargs.py": "345ee0d291701cbb2e27fc4baf669292f62410c9b5622aa48c30712151bdd46c",
+  "omnipose/__init__.py": "ec8e4ab18946e3bb92815bb52dc5825e03a1de5a69cefcb59aa0d98212649f26",
+  "omnipose/core/affinity.py": "ac79753dc2cc2edd230f31ce86e78460c28e6d8a2c95480b02350b73981c9d2a",
+  "omnipose/core/diam.py": "7b831c87a2f55413342022d70a75c080a86d424b8ea95c50431596adc8ad5854",
+  "omnipose/core/fields.py": "edcfb4d97312301ee56035e578af22dc452bf50ed4b996d75693d23f7d920801",
+  "omnipose/core/flows.py": "92705d5a953129b65951b7aa8c12737aab7b360e5aeaf735e9f8c84eeb11b337",
+  "omnipose/core/imports.py": "8708847cb9fd973c7b91ae75820d683eb41b93334d5e50e3785a887a3942180d",
+  "omnipose/core/loss.py": "0fd9027225e69986ca6d86d4aced735538056c7cfd16e8f8003fb92fb748584e",
+  "omnipose/core/masks.py": "6d228be5aed470ebccfaa347f153abf86dc992b51ed0db96e77f884c4cac22e4",
+  "omnipose/core/niter.py": "f088914feb0dfe65e9727e569ba2bb15418d6849e7cb7cac7d18f8d321e6941e",
+  "omnipose/core/njit.py": "440f915f4ff7e6c9c1fceb549462c43ac150e66da556ecfd95b5d58879ddea6c",
+  "omnipose/core/steps.py": "002a18a2c35ecb93c3c4d22aae09f24fb282b1eea424a6770e3c126047404f08",
+  "omnipose/core/__init__.py": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05",
+  "omnipose/data/eval.py": "c79645abaeb8cdad418ee4364008e6fde28fb7254538a15f09441465459f7cc1",
+  "omnipose/data/imports.py": "118461721490fcef97ff1ba6901f50f7b02ff1095550bccea85c492bb55cbd35",
+  "omnipose/data/norm.py": "c44a565248b8e5b6c52795ccf77cab30b5eebc6d9e9d0fe14825e599ff680d80",
+  "omnipose/data/sampler.py": "ad50c0e45dada5b65c3bfae5336fb000350b4957358c515fc0d29cbe5897fcef",
+  "omnipose/data/shm.py": "1c489f1f63c92f10867f86fbf5cee70fb2a9718d65195b6466a0e14857f989fb",
+  "omnipose/data/train.py": "39600bd729fb45271260d56d32a3c0c7e6ba12bedd8752937f0171c9ca76c2da",
+  "omnipose/data/__init__.py": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05",
+  "omnipose/gpu/__init__.py": "d3c2a702b0fa93cdf860fa68cd87c10cf7bbad9d8b5514e5567a4e82890e9150",
+  "omnipose/io/imports.py": "2722021b79ff89f3b69a6c156f69c3ad2d0ff167b55c502635a9ed0379b015fa",
+  "omnipose/io/labels.py": "b8ed470738bbb0d7e84814c61370ece01b496952167a66509e47d4c442a5f674",
+  "omnipose/io/links.py": "638cb5b9a791c4f78a088def9761fb0e6089088774077f673fb8866e446f3429",
+  "omnipose/io/lists.py": "68da50b14190d2af4ff4265e3aad0e2f55e82f0de6cf537eb83cf4630563663a",
+  "omnipose/io/__init__.py": "23a5b1046b0d21d76be5106388f3a236a6fea5bd1d1dbb7943b41687107301f6",
+  "omnipose/logger/__init__.py": "5a8cad2fead48424ee14a8e79afc8448d6fda854446fd314bde8daa40ab87509",
+  "omnipose/metrics/imports.py": "bbd600c5e1dbbf352ad197fc1ed24f88f29d1266c0f0973835d6ff0195c61cc1",
+  "omnipose/metrics/loss.py": "e17b498556cdb451b67fd28bb5b73bc197486d3c656b3356cbcd09eaef742985",
+  "omnipose/metrics/scores.py": "63f8a8c8772e16547486b95dde490ca32a23925399d7a7a2ebb4940a29984153",
+  "omnipose/metrics/__init__.py": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05",
+  "omnipose/models/device.py": "4c532c924505e4b21886050cc38a8b0e39c2dfdc0ab32c2a3b89ed164d8419a4",
+  "omnipose/models/eval.py": "310b17b154fb2db5704a47b42fed409bd997fd451e9a36a30489c365869a9aa2",
+  "omnipose/models/helpers.py": "fbfd9776b5c9463a660e5b04737d50e3172d423cb15527530ccb65a2b74140b0",
+  "omnipose/models/imports.py": "9b16094b0e90f1cce7db2b8e6770ef01168b227895150ad29d56f595e666a4bf",
+  "omnipose/models/logging.py": "03c87916f80b0ada51dc0eef05a78c6cc24e6661b7f190f413e773255c1d8a8e",
+  "omnipose/models/registry.py": "daad9062dc7d37072ac40fb4607bd9bff5a83c741508b83591c062e1217c4925",
+  "omnipose/models/run.py": "a683fc868fc5a684fcba75b1b50a2245085a3ccb0da48b0630874f569f6a4428",
+  "omnipose/models/run_metadata.py": "f0e2d654b03051e495d5035b6740e54aec3015fca989ded2cd5f8c6e40004d56",
+  "omnipose/models/train.py": "e86a7e98ccfc9b73b8ab3936d526fe241e6d55a4dcf0aa48d3f3afc10386e806",
+  "omnipose/models/__init__.py": "e72ba4e3a50ee07be16a5f3ca4790be645c88fe42d6573606b3ddf5d1facecaa",
+  "omnipose/networks/network.py": "1de1a434f41bb8cfb91d0e02bd1b7cf103537408d2ca85d4383b08ea1a908ff6",
+  "omnipose/networks/__init__.py": "b408c2628ba8674371b7dab89ce3bc57b70cae2bb369f042f32598ee3febdc6d",
+  "omnipose/pkg/__init__.py": "f5424a5cc4a67b5782faa60e52f20bd0a52e22554785bb822d29e65962c651cb",
+  "omnipose/plot/__init__.py": "aa25a9886e183515589995a249279354d2b2b3903e6074929271c7b3f4f9ab0f",
+  "omnipose/transforms/augment.py": "d19fc40a6f09c9c74db1c84a008c566b6018b65d8d4965808169bbb12dbccb79",
+  "omnipose/transforms/axes.py": "ebed3f9144bd99e29e942624ba8c02a82958ae26b6de8dfa4cae4ce01e13b1f2",
+  "omnipose/transforms/imports.py": "d0d3b229e36125e2efb1ac0c45b02017fd1b99a6689561565d3bba702565d9c4",
+  "omnipose/transforms/shape.py": "f386604ad31c438d70c3c7de5b0328ef0773f5fe5935e027a4e234e21015e97a",
+  "omnipose/transforms/stacks.py": "5aac941586a0f5d2df8bc04b026fd4f198b2b58253a840cb97ac7f0cfd6a9fc0",
+  "omnipose/transforms/tiles.py": "c2edfe1e6e028a79315f487f10b8631e81c37dc4a7a41f000569584a2887728b",
+  "omnipose/transforms/__init__.py": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05",
+  "omnipose/utils/imports.py": "2e1c76f432d8e18e1e1988e104164c728b51fce6a713088af264db4f3c6c6fdf",
+  "omnipose/utils/morph.py": "a3b95861758aeb68765c3c9bcaac07056d35fe9c02f5ba74d3f234c36d5b411d",
+  "omnipose/utils/neighbor.py": "dd913c52120902a4cb5658f37d55e62ca0ebc8eab4e90653c9cd615e485abce7",
+  "omnipose/utils/njit.py": "8436e6120dc3e96454cbb1711b4eb28ceee5a9d3c5e6c7645e88e62f7ac53070",
+  "omnipose/utils/stitch.py": "42cf4f298da1b044b13cbdab66ac06d552538ed9d271d3b902ca98ecbcdbcbb3",
+  "omnipose/utils/__init__.py": "13c8b6d4ac52e1541d44e982804042fa8cb29bcd7a10f5ddd422b3536684af05",
+  "_vendor/dbscan.py": "d7888852bb5618d30590ac3a1fb0a5347a0314cea5bcb8aea015689590182d81",
+  "_vendor/edt.py": "b94e430fc637704c5bac7f63be11cacdc736580fc8d607b56e43fa5681a01808",
+  "_vendor/mgen.py": "539403fe4a7fa245c3b83fea1fb10da524ab42c52fba2fbcf1e01174c34c83e4",
+  "_vendor/mgen_impl.py": "b4d7ea950869561397d90531e185d2070d8041e132fbc80857390dd1f05a85b7",
+  "_vendor/ncolor.py": "73ccfaa88def7b3c113a0fb6501d2c836826795ff0082cdd3747d84d65f90e1f",
+  "_vendor/radam.py": "fad9c6fde7cd9249a797b53ec658814a3949932e82c1624916b258b4875bad3f",
+  "_vendor/__init__.py": "7ce9f02b2a0a237946ca29b0e6d16eaaf28d6c65ffb63090fa7f7a8a01283303",
+  "_vendor/ocdkit/imports.py": "6504e99372d2bde46f823ddd253fd2215827d1003aeb7dd41527bc810ed1538f",
+  "_vendor/ocdkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "_vendor/ocdkit/array/convert.py": "254729319906e39447bfa06dfe6bf03b092ad1d20f8f940894ff33ca5a5e0fca",
+  "_vendor/ocdkit/array/filters.py": "3c74a81788d90c76a129b1b8ef31ceefb1d65a6013ef3922acdbc862f1889392",
+  "_vendor/ocdkit/array/imports.py": "5f52662564a0d59cb9dd4eb1bf0c3ad03d3fb4cf04b9a7e81227a78583d6a523",
+  "_vendor/ocdkit/array/index.py": "3291224ddbed99b4c9e783788c18b881b57d21567fb49c3741dc45321b0f7021",
+  "_vendor/ocdkit/array/morphology.py": "3a1814ee6a1581a50c1ccdafb65ffb560dfdbdf54d766aa9a82fe04a0dc35986",
+  "_vendor/ocdkit/array/normalize.py": "12e3d0dd8ac07379c92f50cd6bfb96a2487955f2c201841ea5a9dc8d78c3e53c",
+  "_vendor/ocdkit/array/ops.py": "d1d6292ebca48c035e7dcd80ed2b94338cc090e83cc4c4a1fa1925366d9206f0",
+  "_vendor/ocdkit/array/parallel.py": "79e52197411dd4ea4cda27edfa0e9462d0eb65edec153b11e3ade87ec767cd4a",
+  "_vendor/ocdkit/array/spatial.py": "984ea9633f2adb187461fdb64751b0190e1e32626ef3568b4c98baf5d93ea5ef",
+  "_vendor/ocdkit/array/transform.py": "8c3c406ad26300dbd480faa276dd9ea9acf3e24a81109912d8e0052d9eef00d5",
+  "_vendor/ocdkit/array/union_find.py": "6e76ce2efc09a6dffab47d534c400e6f57a3e7d3d090974100e43aa225194f69",
+  "_vendor/ocdkit/array/warp.py": "0f3141d45cdd42eecb13a6e413daac7cf3e5d0de06e9b3bb27ca65ccf2220030",
+  "_vendor/ocdkit/array/__init__.py": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9",
+  "_vendor/ocdkit/io/files.py": "b215522b5de135d8cab0f8e1ed04932d2ee8c60bbf2879b251bd317bdd4b8b96",
+  "_vendor/ocdkit/io/image.py": "a5174e96ade17594f6eadc7d897668d3ae81926f19d3c1ea519104f09dc2e581",
+  "_vendor/ocdkit/io/imports.py": "5cc44a22571526019e8b84f742eebac7462328315025ba6976043be4b73ba68c",
+  "_vendor/ocdkit/io/path.py": "699ca21a53e6eed06785c4348436f36469498190a91963228b81c78e93673023",
+  "_vendor/ocdkit/io/result.py": "c9c02f1fbf53c064af6848afb7fc99b6e785476eaea43b032eec868a828df9ff",
+  "_vendor/ocdkit/io/__init__.py": "fa281e011d8987bde27e0465fac875211a782a56fabaeef6baa300451218d7cc",
+  "_vendor/ocdkit/load/module.py": "0332d1cbe444a3372fa55d544ff3d489e762672f378f127072a0c3ec415aabeb",
+  "_vendor/ocdkit/load/object.py": "d208ad440e91109bdcdd7840b2174532d1a89c4db6f3277d064fc59e77202a5f",
+  "_vendor/ocdkit/load/__init__.py": "6fcddd76d34da0d9dcc3373a20392532631bdc597595e5f130fd9ce5907d09b1",
+  "_vendor/ocdkit/logging/handler.py": "1c2f60fa0638246d2377da63b82a1de55c05d4f338a6ab5618a3518ec3d3ba81",
+  "_vendor/ocdkit/logging/__init__.py": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9",
+  "_vendor/ocdkit/measure/bbox.py": "07fb2dc4d554d6259aee9bcad02b5a86f86b9e9d420f2e779eba97d4e05a3782",
+  "_vendor/ocdkit/measure/diameter.py": "f510d114122267508f2e2aa7fe254ed3c1e3818e3bf7cbeae9d20da0f1707a6a",
+  "_vendor/ocdkit/measure/imports.py": "3c20b5706ec02778b5312993d690205d60b18ea9c2582a545c9ddbc1d92bfad9",
+  "_vendor/ocdkit/measure/medoid.py": "f83e7a03e4d219db19079ba0cd5750c06829d938da27e7edd10d4f47b00b0d38",
+  "_vendor/ocdkit/measure/metrics.py": "e9bd582b4478a65636433182e9f25524d2841fd234e7e5efd3112399dd5e566a",
+  "_vendor/ocdkit/measure/__init__.py": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9",
+  "_vendor/ocdkit/plot/color.py": "6d05fd4baa51101bd83559d2c57ee6ee769db84f3452fd93dc90ae20e3d7a60a",
+  "_vendor/ocdkit/plot/imports.py": "bbfe0dd311a7c7e12e659efa0905e12d386cb3ef4fce94eb97e0460cd7077f81",
+  "_vendor/ocdkit/plot/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "_vendor/ocdkit/utils/collections.py": "5db7ffca668d88b52fdaba1ce4c697354c23413448d190712aff18e7b9c6ac63",
+  "_vendor/ocdkit/utils/gpu.py": "4203beaf06f7f36cf000c1b0584f7a83f06f68d99cffbe502c717912539fae8f",
+  "_vendor/ocdkit/utils/kwargs.py": "790bd5aae7971cb74464029ec6f525c534d2ea1afab4db0772cdb880fe28cae5",
+  "_vendor/ocdkit/utils/paths.py": "f323b8c6894becb599ba42741cabbfc057b805513ccfdb599ea2175198780bea",
+  "_vendor/ocdkit/utils/__init__.py": "aa6bd738b168bfaea01944cce8cc9d5f75ce7b880edd413c981b2fa4773047b9",
+  "_vendor/opensimplex/api.py": "212d8ac2c22bf552ba3b120ffefcc832f9da248adbf2dcb23cf8701851c2ede0",
+  "_vendor/opensimplex/constants.py": "3c4e6737e77bb5e8a218a56d0297e8809b966b0157323858f13d0aafd81ff6d5",
+  "_vendor/opensimplex/internals.py": "aa29e6290a5902e6d308cb8dcf400dedaf4f1e26a81e4855fe671579a0b68d48",
+  "_vendor/opensimplex/__init__.py": "c5acb2dd4755c6d10a0d617e68a31927f00e53aef14b5c3b24a98df68e3f24d8",
+  "_vendor/torchvf_numerics/affinity.py": "bb3cf3dbbffd0d44023677e1d23ba0283382492ae8e84c840483e6452c7ff365",
+  "_vendor/torchvf_numerics/vector_fields.py": "63612314bcf67d755e75ed44b2e0b925d56388a8a339cb2cbe616c7535ea209d",
+  "_vendor/torchvf_numerics/__init__.py": "73923c5bf2de0884894b5d10a81088250d8d597498fa25a3873d7ed4ccf13d66",
+  "_vendor/torchvf_numerics/differentiation/finite_differences.py": "70a4be8f451d794fd0fdef06f5026f370710365bae55d8c04373fed10da946cf",
+  "_vendor/torchvf_numerics/differentiation/kernels.py": "e5bf660b92a428c4bb91f889ce474dfc8c65c49a62d5b1bd2727b0b06c7db89b",
+  "_vendor/torchvf_numerics/differentiation/__init__.py": "fb4a8f9f7b8cd562bf0be8a37a8b68a67365b74e15e6e4538b378db1b6828d8b",
+  "_vendor/torchvf_numerics/integration/ivp_int.py": "84289f06d7df9902709de607428740313ed9837be7f446245deb4192014ef205",
+  "_vendor/torchvf_numerics/integration/solvers.py": "2067406a914bf279a08e0f20e07d6b8b609dc94b65a04c9358c21789c162b751",
+  "_vendor/torchvf_numerics/integration/utils.py": "c21f68f8a0befffa054ce0e51b0fe8b6756fc54e0397f4b6aff1454fd1d53526",
+  "_vendor/torchvf_numerics/integration/__init__.py": "08345a6cb25b97d626487268468e27f7cd14582e81bfc004e9862dd89fdf3749",
+  "_vendor/torchvf_numerics/interpolation/functional.py": "9a25bfbc79a89d7be5b23c6285a49272a773a61b5bb7d5cd5687d281bc08b423",
+  "_vendor/torchvf_numerics/interpolation/interp_vf.py": "55bb711a1d9cee938e2e411820b671d79adad5c64b4a2da4da60051d6c0940fb",
+  "_vendor/torchvf_numerics/interpolation/__init__.py": "16ee79257a8550096a6667af93ccf3703c6700709e8c5f5084125053e311a8e1",
+  "_vendor/torchvf_numerics/_utils/clustering.py": "9958b8d868d50003832ede9db9bf5e61dc1e161ff486da01ec8c4d82c6827f63",
+  "_vendor/torchvf_numerics/_utils/logger.py": "a2bdcf13bc9202d2d72aec284575684b09f6531cd77305abd185f27817a178d6",
+  "_vendor/torchvf_numerics/_utils/utils.py": "019534c18dd6481499aa84cd605fafa269782083b8eb22536cccf6b0b4bbba30",
+  "_vendor/torchvf_numerics/_utils/__init__.py": "cec668021a25b80823ff01a59d28a7fff4d731efe4ef5a2fefe3bddc9275907e",
+  "_vendor/torchvf_numerics/_utils/tiling/base.py": "2fd66507ee7995fe6eb5dea11ad0524315ee57851c845faa0b89b3079ef655fb",
+  "_vendor/torchvf_numerics/_utils/tiling/dynamic_overlap.py": "cb04ba154b3eb4101aac413290b0bcf822ec92e15b2b951d2683d8bd18702924",
+  "_vendor/torchvf_numerics/_utils/tiling/padding.py": "cad285d940984156c4117426929158e96aaa4ac86c7bc64ba7d1ce70783e05f6",
+  "_vendor/torchvf_numerics/_utils/tiling/reshape.py": "6253d095e4bfe529877d582024adbbaa50a14b5f4646a001594de885e13e3372",
+  "_vendor/torchvf_numerics/_utils/tiling/__init__.py": "70777bd92d9caccd52b2444cab9e526b4cef47c2ff7ef2f9c2c8eba0e8b9bc7a",
+  "LICENSES/cellpose.txt": "fa908286fef07e1e8acd05adcdcd7bbb8c7ca4c02f563a4722dad28b94ce0b49",
+  "LICENSES/mgen.txt": "babbe9a0a54b1ba9e1648d865851bc2c563248c5c829b43ed71502c637a26828",
+  "LICENSES/ncolor.txt": "c767095028a297d49a6efab9be130426287cf63711fea6f3f5639a1ad4c6777d",
+  "LICENSES/ocdkit.txt": "cd4db25eb37a5bf730097bb31e1e4c3e90fc60778b7f8613780d4d7370fe2374",
+  "LICENSES/omnipose.txt": "68d1e67969b899c40551b6c68610eb052247d80c2c33651dc1d0975a182b9c4e",
+  "LICENSES/opensimplex.txt": "7cbdb437cc5a544c3cc255a87438844474d56f91e531e12fa85ee97d378d3e8e",
+  "LICENSES/torchvf.txt": "cbf8ad4e0cfd2709c842c4b56cfcbb4583aea2bfa2b3ff742a288297a06b87d6",
+  "LICENSES/torch_optimizer.txt": "8ce7d8460a254bff7f3d9848b8834df8151619514fd0db6b092762a89745597d"
+ },
+ "source_note": "Local reference source trees; no repository commit identifier was available. Original file hashes pin the exact source snapshot.",
+ "helper_versions": {
+  "ocdkit": "ocdkit-0.0.8.dist-info",
+  "mgen": "mgen-1.2.1.dist-info",
+  "ncolor": "ncolor-2.3.0.dist-info",
+  "opensimplex": "opensimplex-0.4.5.1.dist-info",
+  "torchvf": "torchvf-0.1.4.dist-info",
+  "torch_optimizer": "torch_optimizer-0.3.0.dist-info"
+ }
+}

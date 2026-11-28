@@ -134,9 +134,9 @@ re-measurement above.
 - The agar-pad estimate rests on six fields from one experiment and has no held-out test.
 - Group-disjoint splits are not experiment-disjoint, and annotation conventions changed
   between rounds.
-- The [benchmark notes](<docs/BENCHMARK.md>) record identities, matcher, settings and
-  limitations; [R007 methods](<tests/model_training/dino_omnipose_cellseg_all/METHODS_DINO_OMNIPOSE_CELLSEG_ALL_R007.md>)
-  hold the protocol for the uniform re-measurement (local, not published).
+- The [benchmark notes](<docs/BENCHMARK.md>) record identities, matcher, settings, the
+  selection rule for the example cells and all limitations. The full round protocol and
+  per-image scoring tables stay in the lab's local research tree and are not published.
 
 </details>
 

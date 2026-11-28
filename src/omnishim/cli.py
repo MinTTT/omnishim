@@ -3,6 +3,9 @@
     omnishim models list [--dir DIR] [--inspect]
     omnishim models add-dir DIR
     omnishim models dirs
+    omnishim models aliases [--verify] [--json]
+    omnishim models alias ALIAS TARGET [--reason TEXT]
+    omnishim models install SOURCE --name NAME --dir DIR [--sha256 HEX] [--alias ALIAS] [--card CARD.json]
     omnishim info CHECKPOINT
     omnishim encoders | decoders
     omnishim predict IMAGE --model NAME [-o OUT.tif] [--diameter D] [--decoder NAME]
@@ -40,6 +43,48 @@ def _cmd_models_add_dir(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_models_aliases(args: argparse.Namespace) -> int:
+    from .model_store import list_aliases, verify_aliases
+    rows = list_aliases(args.dir)
+    checks = {r["alias"]: r for r in verify_aliases(args.dir)} if args.verify else {}
+    if args.json:
+        for row in rows:
+            if row["alias"] in checks:
+                row["verify"] = checks[row["alias"]]
+        print(json.dumps(rows, indent=2))
+    elif not rows:
+        print("(no aliases defined)")
+    else:
+        for row in rows:
+            state = ""
+            if args.verify:
+                check = checks.get(row["alias"], {})
+                state = "  OK" if check.get("ok") else f"  FAILED: {check.get('problem')}"
+            shadow = "  (shadowed)" if row.get("shadowed") else ""
+            print(f"{row['alias']:32s} -> {row['target']}  [{row.get('family', '-')}, "
+                  f"sha256 {str(row.get('sha256', ''))[:12]}, {len(row.get('history', []))} "
+                  f"previous]{state}{shadow}")
+    return 0 if all(c.get("ok") for c in checks.values()) else 1
+
+
+def _cmd_models_alias(args: argparse.Namespace) -> int:
+    from .model_store import set_alias
+    entry = set_alias(args.alias, args.target, reason=args.reason or "", models_dir=args.dir)
+    print(f"{args.alias} -> {entry['target']} (sha256 {entry['sha256'][:12]}, "
+          f"{len(entry.get('history', []))} previous target(s) kept in history)")
+    return 0
+
+
+def _cmd_models_install(args: argparse.Namespace) -> int:
+    from .model_store import install_model
+    record = install_model(args.source, args.name, args.dir, expected_sha256=args.sha256,
+                           alias=args.alias, card=args.card, reason=args.reason or "")
+    print(json.dumps({k: v for k, v in record.items() if k != "alias"}, indent=2))
+    if args.alias:
+        print(f"alias {args.alias} -> {args.name}")
+    return 0
+
+
 def _cmd_models_dirs(args: argparse.Namespace) -> int:
     from .catalog import config_path, discover_model_dirs
     for path in discover_model_dirs():
@@ -54,7 +99,8 @@ def _cmd_info(args: argparse.Namespace) -> int:
     path = find_model(args.checkpoint)
     info = inspect_checkpoint(str(path))
     print(json.dumps(info.as_dict(), indent=2))
-    return 0 if info.family in ("cellpose4", "cellpose4_deep", "cellpose3", "omnipose") else 1
+    from .core.types import CELLPOSE4_FAMILIES
+    return 0 if info.family in (*CELLPOSE4_FAMILIES, "cellpose3", "omnipose") else 1
 
 
 def _cmd_registry(args: argparse.Namespace, kind: str) -> int:
@@ -234,6 +280,30 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.set_defaults(func=_cmd_models_add_dir)
     p_dirs = models_sub.add_parser("dirs", help="show the model directory search path")
     p_dirs.set_defaults(func=_cmd_models_dirs)
+    p_aliases = models_sub.add_parser("aliases", help="list stable model aliases")
+    p_aliases.add_argument("--dir", default=None, help="extra model directory")
+    p_aliases.add_argument("--verify", action="store_true",
+                           help="re-hash every alias target against its recorded SHA-256")
+    p_aliases.add_argument("--json", action="store_true")
+    p_aliases.set_defaults(func=_cmd_models_aliases)
+    p_alias = models_sub.add_parser(
+        "alias", help="point a stable alias at a checkpoint (create, update or roll back)")
+    p_alias.add_argument("alias", help="stable name, e.g. dino_omnipose_cell_deep")
+    p_alias.add_argument("target", help="versioned checkpoint name or path")
+    p_alias.add_argument("--reason", default=None, help="recorded in the alias history")
+    p_alias.add_argument("--dir", default=None, help="extra model directory")
+    p_alias.set_defaults(func=_cmd_models_alias)
+    p_install = models_sub.add_parser(
+        "install", help="verified copy of a checkpoint under a new versioned name")
+    p_install.add_argument("source", help="checkpoint file to copy")
+    p_install.add_argument("--name", required=True, help="new versioned file name")
+    p_install.add_argument("--dir", required=True, help="destination model directory")
+    p_install.add_argument("--sha256", default=None, help="expected SHA-256 of the source")
+    p_install.add_argument("--alias", default=None, help="also point this stable alias at it")
+    p_install.add_argument("--card", default=None,
+                           help="model card JSON written as <name>.model_card.json")
+    p_install.add_argument("--reason", default=None, help="recorded in the alias history")
+    p_install.set_defaults(func=_cmd_models_install)
     models.set_defaults(func=lambda a: (models.print_help(), 0)[1])
 
     info = sub.add_parser("info", help="checkpoint identity")

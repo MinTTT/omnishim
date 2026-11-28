@@ -27,7 +27,7 @@ import time
 from typing import Any, Dict, Optional, Tuple
 
 from ..core.errors import ModelNotFoundError
-from ..core.types import DEEP_FAMILY, ModelInfo
+from ..core.types import DEEP_FAMILY, REFINED_FAMILIES, SHALLOW_FAMILY, ModelInfo
 from .engines import ENGINE_DECODERS, is_omnishim_model, normalize_engine, resolve_engine
 
 logger = logging.getLogger("omnishim.compat.moma")
@@ -46,14 +46,17 @@ DEFAULT_CHANNEL_PARAMS: Dict[str, Any] = {"diameter": 60, "cellprob_threshold": 
 #: Channel-model eval parameters matched to a model family.
 #:
 #: Keyed by the family the checkpoint's tensors declare (omnishim.checkpoints),
-#: never by file name. Only the Fine-tuned Deep channel model has an entry: it
-#: was trained and evaluated at the native scale (diameter 30, min_size 15),
-#: where the legacy channel model uses diameter 60 / min_size 1000. Every family
-#: without an entry - including the legacy cellpose channel model - keeps
+#: never by file name. Only the refined families (Fine-tuned Deep and shallow,
+#: both from the R003/R004 recipe) have an entry: they were trained and
+#: evaluated at the native scale (diameter 30, min_size 15), where the legacy
+#: channel model uses diameter 60 / min_size 1000. Every family without an
+#: entry - including the legacy cellpose channel model - keeps
 #: DEFAULT_CHANNEL_PARAMS unchanged.
 CHANNEL_PARAMS_BY_FAMILY: Dict[str, Dict[str, Any]] = {
     DEEP_FAMILY: {"diameter": 30.0, "cellprob_threshold": 0.0,
                   "flow_threshold": 0.4, "min_size": 15},
+    SHALLOW_FAMILY: {"diameter": 30.0, "cellprob_threshold": 0.0,
+                     "flow_threshold": 0.4, "min_size": 15},
 }
 
 
@@ -299,7 +302,7 @@ class MoMaCellposeEngine:
             return override
         path = self._channel_path_for_params()
         family = self._channel_family_for(path)
-        if override is not None and family != DEEP_FAMILY:
+        if override is not None and family not in CHANNEL_PARAMS_BY_FAMILY:
             return override                     # {} on a legacy path: unchanged
         if self._channel_params_cache is not None and self._channel_params_cache[0] == path:
             return self._channel_params_cache[1]
@@ -331,7 +334,7 @@ class MoMaCellposeEngine:
             return "explicit"
         self.eval_channel_params            # resolves and caches
         path = self._channel_path_for_params()
-        if override is not None and self._channel_family_for(path) != DEEP_FAMILY:
+        if override is not None and self._channel_family_for(path) not in CHANNEL_PARAMS_BY_FAMILY:
             return "explicit(empty)"
         return self._channel_params_cache[2] if self._channel_params_cache else "legacy"
 
@@ -441,15 +444,16 @@ class MoMaCellposeEngine:
     def _build_channel_segmenter(self, path: str) -> Any:
         """Load a channel model through the loader its tensors need.
 
-        The Fine-tuned Deep family needs omnishim's own encoder (cellpose would
-        drop the refinement head); every other channel model keeps the original
-        path - plain cellpose, no validation - exactly as before.
+        The refined families (Fine-tuned Deep and shallow) need omnishim's own
+        encoders (cellpose would drop the refinement head); every other channel
+        model keeps the original path - plain cellpose, no validation - exactly
+        as before.
         """
         from cellpose import models as cp_models
         from .. import pipeline
 
         info = self._channel_identity_for(path)
-        if info is not None and info.family == DEEP_FAMILY:
+        if info is not None and info.family in REFINED_FAMILIES:
             return pipeline.Segmenter.from_checkpoint(path, decoder="auto",
                                                       gpu=self._gpu_flag())
         model = cp_models.CellposeModel(gpu=self._gpu_flag(), pretrained_model=path)

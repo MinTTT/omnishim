@@ -288,7 +288,12 @@ def _display_name(path: Path, dirs: Sequence[Path]) -> str:
 
 def find_model(name_or_path: str | os.PathLike,
                models_dir: Optional[str | os.PathLike] = None) -> Path:
-    """Resolve a model name or path to an existing checkpoint file."""
+    """Resolve a model name or path to an existing checkpoint file.
+
+    Per model directory (in priority order) a checkpoint file name wins; only
+    when that directory has no such file is a stable alias of that name
+    (omnishim.model_store, omnishim_aliases.json) followed.
+    """
     raw = os.fspath(name_or_path)
     candidate = Path(raw).expanduser()
     if candidate.is_file():
@@ -318,6 +323,10 @@ def find_model(name_or_path: str | os.PathLike,
                 "use a relative catalog name or a full checkpoint path")
         if found:
             return found[0]
+        from .model_store import resolve_alias_in
+        aliased = resolve_alias_in(root, raw)
+        if aliased is not None:
+            return aliased
     raise ModelNotFoundError(
         f"model {raw!r} not found in {[str(d) for d in search]}; "
         f"available: {[p.name for p in iter_checkpoint_files(search)][:10]}")

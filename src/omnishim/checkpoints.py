@@ -10,10 +10,12 @@ omnishim.models.build_net). Four facts are needed to load one correctly:
 * decoder   = which flow targets the weights were trained on. Omnipose
               (Eikonal) checkpoints carry a marker buffer, which survives
               net.save_model/load_state_dict and is ignored by stock cellpose,
-* head      = plain readout, or the R004 DeepRefiner ("finetune_deep"). The
-              latter is recognized from its refine.* tensors and needs the
-              cellpose_dino_deep encoder plus a strict load: cellpose's own
-              loader is strict=False and would drop the trained refinement.
+* head      = plain readout, the R004 DeepRefiner ("finetune_deep") or the
+              R003/R004 shallow refiner ("finetune_refine"). Both refined
+              heads are recognized from their refine.* tensor names and need
+              their own encoder (cellpose_dino_deep / cellpose_dino_shallow)
+              plus a strict load: cellpose's own loader is strict=False and
+              would drop the trained refinement.
 
 Cellpose 3 and Omnipose U-Nets have no W2 and are told apart by their output head and stored
 diameters; they load through omnishim.native. Anything else is rejected here with a clear message
@@ -29,7 +31,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import torch
 
 from .core.errors import CheckpointError, ModelNotFoundError
-from .core.types import CELLPOSE4_FAMILIES, DEEP_FAMILY, TIER2_CHANNELS, ModelInfo
+from .core.types import (CELLPOSE4_FAMILIES, DEEP_FAMILY, REFINED_FAMILIES, SHALLOW_FAMILY,
+                         TIER2_CHANNELS, ModelInfo)
 
 logger = logging.getLogger("omnishim.checkpoints")
 
@@ -38,7 +41,11 @@ OMNI_MARKER_KEY = "omni_reconstruction"
 
 #: Encoder registry key of the DeepRefiner family (see omnishim.encoders.dino_deep).
 DEEP_ENCODER = "cellpose_dino_deep"
-#: Parameter-name prefix of the R004 refinement head.
+#: Encoder registry key of the shallow refiner family (omnishim.encoders.dino_shallow).
+SHALLOW_ENCODER = "cellpose_dino_shallow"
+#: Refined family -> the only encoder that can load it.
+REFINED_ENCODERS: Dict[str, str] = {DEEP_FAMILY: DEEP_ENCODER, SHALLOW_FAMILY: SHALLOW_ENCODER}
+#: Parameter-name prefix of the R003/R004 refinement heads.
 DEEP_REFINE_PREFIX = "refine."
 
 #: Cellpose >= 4.2 exposes CPSAM/CPDINO in cellpose.vit; 4.0.x had only
@@ -106,22 +113,43 @@ def is_cellpose4_state(state: Dict[str, torch.Tensor]) -> bool:
 
 
 def has_refine_tensors(state: Dict[str, torch.Tensor]) -> bool:
-    """True when the state dict carries an R004 refinement head (refine.* params)."""
+    """True when the state dict carries an R003/R004 refinement head (refine.* params)."""
     return any(str(k).startswith(DEEP_REFINE_PREFIX) for k in state)
 
 
-def is_deep_checkpoint(path: str) -> bool:
-    """True when a file is a DeepRefiner checkpoint (key probe; never raises).
+def refined_family_from_state(state: Dict[str, torch.Tensor]) -> Optional[str]:
+    """Refined family named by the refine.* tensor keys, or None without a head.
 
-    Cheap on the modern torch.save format (mmap), and no network/file access
-    beyond the checkpoint itself.
+    The shallow layout is recognized by refine.token_proj.* (and no deep-only
+    tensors). Every other refine.* layout is attributed to the deep family, so
+    an unknown or damaged head reaches the strict deep loader and fails loudly
+    instead of being treated as a plain network.
     """
+    if not has_refine_tensors(state):
+        return None
+    from .encoders.dino_shallow import is_shallow_state
+    return SHALLOW_FAMILY if is_shallow_state(state) else DEEP_FAMILY
+
+
+def refined_family_of_checkpoint(path: str) -> Optional[str]:
+    """refined_family_from_state for a file (key probe; never raises)."""
     try:
         state = load_state_dict(path)
     except Exception as exc:  # unreadable file: let the real loader report it
         logger.debug("could not probe %s for refine tensors: %s", path, exc)
-        return False
-    return has_refine_tensors(state)
+        return None
+    return refined_family_from_state(state)
+
+
+def is_deep_checkpoint(path: str) -> bool:
+    """True when a file carries any refined head, deep or shallow (never raises).
+
+    Kept under its historical name: callers use it to decide that a checkpoint
+    must not reach a tolerant loader. refined_family_of_checkpoint() says which
+    family it is. Cheap on the modern torch.save format (mmap), and no
+    network/file access beyond the checkpoint itself.
+    """
+    return refined_family_of_checkpoint(path) is not None
 
 
 def omni_flags_from_state(state: Dict[str, torch.Tensor], path: str,
@@ -149,20 +177,31 @@ def omni_flags_from_state(state: Dict[str, torch.Tensor], path: str,
 
 
 def deep_info_from_state(state: Dict[str, torch.Tensor], path: str) -> Optional[ModelInfo]:
-    """Identity of a DeepRefiner (R004 finetune_deep) checkpoint, else None.
+    """Identity of a refined checkpoint (deep or shallow), else None.
 
-    The family is recognized from the tensor keys only. A refine.* layout that
-    is not the supported one raises instead of being dropped by a tolerant
-    loader, so an unknown refinement head can never pass as a plain network.
+    Name kept for backward compatibility; refined_info_from_state is an alias.
+    The family is recognized from the tensor keys only: refine.token_proj.* is
+    the R003/R004 shallow refiner (finetune_refine), anything else under
+    refine.* must be the R004 DeepRefiner (finetune_deep). A refine.* layout
+    that is not one of the supported ones raises instead of being dropped by a
+    tolerant loader, so an unknown refinement head can never pass as a plain
+    network.
     """
-    from .encoders.dino_deep import deep_state_problems, refine_layout
-
-    if not has_refine_tensors(state):
+    family = refined_family_from_state(state)
+    if family is None:
         return None
-    problems = deep_state_problems(state, path=path)
+    if family == SHALLOW_FAMILY:
+        from .encoders.dino_shallow import shallow_refine_layout as layout_of
+        from .encoders.dino_shallow import shallow_state_problems as problems_of
+        architecture = "cellpose4 dino_vitl + R003/R004 shallow refiner (finetune_refine)"
+    else:
+        from .encoders.dino_deep import deep_state_problems as problems_of
+        from .encoders.dino_deep import refine_layout as layout_of
+        architecture = "cellpose4 dino_vitl + R004 DeepRefiner (finetune_deep)"
+    problems = problems_of(state, path=path)
     if problems is not None:
         raise CheckpointError(problems)
-    layout = refine_layout(state, path=path) or {}
+    layout = layout_of(state, path=path) or {}
     nout = int(layout.get("nout", 3))
     is_omni, tier = omni_flags_from_state(state, path, nout)
     extra: Dict[str, Any] = {
@@ -171,13 +210,17 @@ def deep_info_from_state(state: Dict[str, torch.Tensor], path: str) -> Optional[
         "refiner_parameters": int(sum(
             int(torch.as_tensor(v).numel()) for k, v in state.items()
             if str(k).startswith(DEEP_REFINE_PREFIX))),
-        "architecture": "cellpose4 dino_vitl + R004 DeepRefiner (finetune_deep)",
+        "architecture": architecture,
     }
-    return ModelInfo(path=path, name=os.path.basename(path), family=DEEP_FAMILY,
+    return ModelInfo(path=path, name=os.path.basename(path), family=family,
                      backbone="dino_vitl", nout=nout, tier=tier, is_omni=is_omni,
-                     tagged=OMNI_MARKER_KEY in state, encoder=DEEP_ENCODER,
+                     tagged=OMNI_MARKER_KEY in state, encoder=REFINED_ENCODERS[family],
                      decoder="omnipose" if is_omni else "cellpose",
                      size_bytes=os.path.getsize(path), extra=extra)
+
+
+#: Clearer name for deep_info_from_state (it covers every refined family).
+refined_info_from_state = deep_info_from_state
 
 
 def unet_info_from_state(state: Dict[str, torch.Tensor], path: str) -> Optional[ModelInfo]:
@@ -323,7 +366,8 @@ def load_backbone_into_net(net: torch.nn.Module, path: str, device: Any = None) 
             f"{path}: this checkpoint carries a refinement head ({refinement[0]}, "
             f"{len(refinement)} tensors) that the network being built does not have. "
             f"Loading it here would silently drop the trained head; use the "
-            f"{DEEP_ENCODER!r} encoder (or Segmenter.from_checkpoint, which selects it).")
+            f"{DEEP_ENCODER!r} or {SHALLOW_ENCODER!r} encoder (or "
+            f"Segmenter.from_checkpoint, which selects the right one).")
     state = {k: v for k, v in state.items() if k not in skipped}
     net.load_state_dict(state, strict=False)
     return skipped
@@ -331,9 +375,9 @@ def load_backbone_into_net(net: torch.nn.Module, path: str, device: Any = None) 
 
 def load_deep_state_dict(net: torch.nn.Module, state: Dict[str, torch.Tensor],
                          *, path: str = "", verify: bool = True) -> Dict[str, Any]:
-    """Load every tensor of a DeepRefiner checkpoint into net, or raise.
+    """Load every tensor of a refined (deep or shallow) checkpoint into net, or raise.
 
-    A deep checkpoint is not a superset of a plain network: the refinement head
+    A refined checkpoint is not a superset of a plain network: the refinement head
     is part of the forward pass, so tolerating a mismatch would produce wrong
     masks instead of an error. This loader therefore requires
 
@@ -347,7 +391,7 @@ def load_deep_state_dict(net: torch.nn.Module, state: Dict[str, torch.Tensor],
     Parameters
     ----------
     net:
-        Rebuilt DeepRefiner network (fp32 skeleton from the encoder).
+        Rebuilt refined network (fp32 skeleton from the deep or shallow encoder).
     state:
         State dict read from the checkpoint.
     path:
@@ -369,7 +413,7 @@ def load_deep_state_dict(net: torch.nn.Module, state: Dict[str, torch.Tensor],
     unexpected = sorted(set(state) - set(own))
     if missing or unexpected:
         raise CheckpointError(
-            f"{where}: checkpoint does not fit the DeepRefiner network "
+            f"{where}: checkpoint does not fit the refined network "
             f"(missing={missing[:6]}, unexpected={unexpected[:6]})")
     wrong = sorted(k for k, v in own.items() if tuple(state[k].shape) != tuple(v.shape))
     if wrong:
@@ -395,7 +439,7 @@ def load_deep_state_dict(net: torch.nn.Module, state: Dict[str, torch.Tensor],
     if not bool(torch.count_nonzero(last.detach())):
         raise CheckpointError(
             f"{where}: refine.last.weight is still the zero initialization, so this is "
-            "not a trained Fine-tuned Deep checkpoint")
+            "not a trained refined (deep or shallow) checkpoint")
     if fresh and not changed:
         raise CheckpointError(
             f"{where}: every refinement tensor equals a freshly initialized head")
@@ -488,12 +532,14 @@ def save_checkpoint(net: torch.nn.Module, path: str, tier: Optional[int] = None)
 
 __all__ = [
     "BACKBONE_ENCODERS", "CELLPOSE4_FAMILIES", "CP_NEW_API", "DEEP_ENCODER",
-    "DEEP_FAMILY", "DEEP_REFINE_PREFIX", "OMNI_MARKER_KEY", "TIER2_CHANNELS",
+    "DEEP_FAMILY", "DEEP_REFINE_PREFIX", "OMNI_MARKER_KEY", "REFINED_ENCODERS",
+    "REFINED_FAMILIES", "SHALLOW_ENCODER", "SHALLOW_FAMILY", "TIER2_CHANNELS",
     "CheckpointError", "ModelNotFoundError",
     "backbone_from_state", "build_net", "deep_info_from_state", "describe_checkpoint",
     "detect_checkpoint", "encoder_key_for_backbone", "has_refine_tensors",
     "inspect_checkpoint", "is_cellpose4_state", "is_deep_checkpoint",
     "load_backbone_into_net", "load_deep_state_dict", "load_state_dict",
-    "nout_from_state", "omni_flags_from_state", "resolve_model_path",
+    "nout_from_state", "omni_flags_from_state", "refined_family_from_state",
+    "refined_family_of_checkpoint", "refined_info_from_state", "resolve_model_path",
     "save_checkpoint", "tag_checkpoint",
 ]

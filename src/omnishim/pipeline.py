@@ -32,7 +32,8 @@ from .catalog import find_model
 from .core.errors import CheckpointError, ModelNotFoundError
 from .core.registry import decoders as decoder_registry
 from .core.registry import encoders as encoder_registry
-from .core.types import CELLPOSE4_FAMILIES, DEEP_FAMILY, ModelInfo, SegmentationOutput
+from .core.types import (CELLPOSE4_FAMILIES, DEEP_FAMILY, REFINED_FAMILIES, ModelInfo,  # noqa: F401
+                         SegmentationOutput)
 from .models import OmniCellposeModel, _resolve_decoder
 from .native import NATIVE_FAMILIES, build_native_model
 from .native.common import serialized_inference
@@ -112,17 +113,17 @@ class Segmenter:
         if info.family not in CELLPOSE4_FAMILIES:
             reason = info.extra.get("error", "not a supported checkpoint")
             raise CheckpointError(f"cannot segment with {path}: {reason}")
-        deep = info.family == DEEP_FAMILY
+        deep = info.family in REFINED_FAMILIES
         if deep:
-            # the DeepRefiner head is part of the forward pass: only its own
-            # encoder can load these tensors, and the output count is fixed
+            # a refined (deep or shallow) head is part of the forward pass: only
+            # its own encoder can load these tensors, and the output count is fixed
             if nout is not None and int(nout) != int(info.nout or 3):
                 raise CheckpointError(
-                    f"{path} is a DeepRefiner checkpoint; its {info.nout} output planes "
-                    "come from the checkpoint and cannot be overridden")
+                    f"{path} is a refined ({info.family}) checkpoint; its {info.nout} "
+                    "output planes come from the checkpoint and cannot be overridden")
             if encoder is not None and encoder != info.encoder:
                 raise CheckpointError(
-                    f"{path} is a DeepRefiner checkpoint and needs encoder "
+                    f"{path} is a refined ({info.family}) checkpoint and needs encoder "
                     f"{info.encoder!r}, got {encoder!r}")
 
         decoder_spec = decoder

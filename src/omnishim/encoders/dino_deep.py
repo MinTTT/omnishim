@@ -269,22 +269,38 @@ def deep_state_problems(state: Dict[str, torch.Tensor], *, path: str = "") -> Op
     layout = refine_layout(state, path=path)
     if layout is None:
         return "no refine.* tensors"
+    return backbone_state_problems(state, layout, path=path, label="deep refiner")
+
+
+#: Transformer blocks of the DINOv3 ViT-L/16 backbone both refined families use.
+VITL_BLOCKS = 24
+
+
+def backbone_state_problems(state: Dict[str, torch.Tensor], layout: Dict[str, Any], *,
+                            path: str = "", label: str = "refiner") -> Optional[str]:
+    """Backbone checks shared by every refined family (deep and shallow).
+
+    The refined forward passes assume a DINOv3 ViT-L/16 with patch stride 8,
+    24 blocks, one cls token and four storage tokens, whose token width equals
+    the refiner's input width. Returns a message, or None when the layout fits.
+    """
     where = path or "<state dict>"
     if "encoder.cls_token" not in state:
-        return f"{where}: deep refiner needs a DINOv3 encoder (no encoder.cls_token)"
+        return f"{where}: {label} needs a DINOv3 encoder (no encoder.cls_token)"
     feat_dim = int(state["encoder.patch_embed.proj.weight"].shape[0])
     if feat_dim != layout["token_dim"]:
         return (f"{where}: refiner token width {layout['token_dim']} differs from the "
                 f"encoder width {feat_dim}")
     if feat_dim != 1024:
-        return f"{where}: deep refiner requires the ViT-L encoder (1024 tokens, got {feat_dim})"
+        return f"{where}: {label} requires the ViT-L encoder (1024 tokens, got {feat_dim})"
     if tuple(state["encoder.patch_embed.proj.weight"].shape[-2:]) != (16, 16):
         return f"{where}: patch projection is not 16x16"
     blocks = {k.split(".")[2] for k in state
               if k.startswith("encoder.blocks.") and len(k.split(".")) > 2}
-    if len(blocks) != DEEP_BLOCKS[-1]:
-        return (f"{where}: deep refiner captures blocks {list(DEEP_BLOCKS)} but the encoder "
-                f"has {len(blocks)} blocks")
+    if len(blocks) != VITL_BLOCKS:
+        return (f"{where}: {label} expects the {VITL_BLOCKS}-block ViT-L encoder "
+                f"(captures {layout.get('capture_blocks')}), but the encoder has "
+                f"{len(blocks)} blocks")
     if tuple(state["encoder.cls_token"].shape[1:2]) != (1,):
         return f"{where}: expected exactly one cls token"
     storage = state.get("encoder.storage_tokens")
@@ -314,7 +330,7 @@ class CellposeDINODeepEncoder(Encoder):
         super().__init__(nout=nout, **kwargs)
         if self.nout != 3:
             raise ValueError(
-                f"{self.name} predicts exactly 3 planes (deep refiner family), "
+                f"{self.name} predicts exactly 3 planes (refined family), "
                 f"got nout={self.nout}")
         self.load_info: Dict[str, Any] = {}
 
@@ -390,6 +406,7 @@ class CellposeDINODeepEncoder(Encoder):
 __all__ = [
     "BODY_DILATIONS", "DECODER_SEED_OFFSET", "DEEP_BLOCKS", "DEEP_CH",
     "DEEP_FAMILY", "DEEP_GROUPS", "PREFIX_TOKENS", "REFINE_PREFIX",
-    "CellposeDINODeepEncoder", "DeepRefinedCPDINO", "DeepRefiner",
-    "deep_state_problems", "is_available", "refine_keys", "refine_layout",
+    "VITL_BLOCKS", "CellposeDINODeepEncoder", "DeepRefinedCPDINO", "DeepRefiner",
+    "backbone_state_problems", "deep_state_problems", "is_available", "refine_keys",
+    "refine_layout",
 ]

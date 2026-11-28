@@ -1,257 +1,302 @@
+<div align="center">
+
 # omnishim
 
-Standalone 2-D cell segmentation for **native Cellpose 3 and Omnipose U-Nets** as
-well as **Cellpose 4** DINO/SAM networks, with a pluggable **encoder / decoder**
-architecture.
+**Foundation-model features. Shape-aware reconstruction. One segmentation API.**
 
-`omnishim` was extracted from the Moma_cellPose mother-machine
-image pipeline so the segmentation machinery can be installed, tested and reused on
-its own. It keeps the exact import surface of the vendored copy it replaces
-(`omnishim.models`, `omnishim.flows`, `omnishim.masks`, ...), so an existing
-Moma_cellPose environment keeps working after an editable install.
+2-D bacterial cell segmentation for mother-machine and agar-pad microscopy.
 
-## Why
+[![Python ≥ 3.10](https://img.shields.io/badge/Python-%E2%89%A5%203.10-3776AB)](<pyproject.toml>)
+[![Version 0.6.0](https://img.shields.io/badge/Version-0.6.0-2a9d8f)](<pyproject.toml>)
+[![BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-264653)](<LICENSE>)
 
-A network trained on **Eikonal flows** puts its sinks on the medial axis instead of a
-single point per cell. Cellpose's heat-flow dynamics then fragment long filamentous
-bacteria. Omnipose reconstruction (hysteresis foreground, divergence rescaling,
-suppressed Euler integration, skeleton/DBSCAN clustering, flow-error QC) keeps them
-whole. Measured on labelled mother-machine crops in this environment:
+[Why omnishim?](#why-omnishim) · [Benchmark](#benchmark) · [Quick start](#quick-start) · [Framework](#the-framework) · [Viewer](#viewer) · [Documentation](#documentation)
 
-| encoder + decoder | masks matched | ground truth | recall |
-|---|---|---|---|
-| sam + **omnipose** | 31 | 31 | **1.000** |
-| dino + **omnipose** | 31 | 31 | **1.000** |
-| dino tier-2 + **omnipose** | 30 | 31 | 0.968 |
-| sam + cellpose (cellpose-trained weights) | 30 | 31 | 0.968 |
-| sam + **cellpose** (Eikonal weights) | 1 | 31 | 0.032 |
+</div>
 
-The last row is the point: same weights, wrong decoder, almost everything lost.
+---
 
-## Install
+## Why omnishim?
 
-```powershell
-# into the existing Moma_cellpose environment (cellpose 4.2.1.1 already there)
-G:\miniconda3\envs\Moma_cellpose\python.exe -m pip install -e . --no-build-isolation
+**omnishim combines a fine-tuned DINOv3 ViT-L/16, multi-depth residual refinement,
+and Omnipose Eikonal reconstruction.** Use the recommended deep cell model for
+mother-machine crops and agar-pad fields—or bring your own checkpoint.
 
-# or a normal install, for anyone who only wants the package
-python -m pip install .
-```
+| Advantage | What it gives you |
+|---|---|
+| **Long cells stay whole** | Flow sinks sit along each cell's medial axis instead of a single point, so elongated bacteria are not cut in two. Of the longest annotated cells, omnishim fragmented or lost 2 of 18; fine-tuned Cellpose 3, 8. |
+| **Foundation-model features + local detail** | Features from transformer blocks 6, 12, 18 and 24 feed a convolutional refiner alongside the image and tile predictions. |
+| **Sharp masks, not just detections** | At IoU 0.90 — a boundary-precision threshold — mean AP is 0.787, against 0.746 for fine-tuned Cellpose 3 and 0.719 for fine-tuned Omnipose. |
+| **One API, multiple model families** | Run refined DINOv3, Cellpose 4 SAM/DINOv3, and native Cellpose 3 or Omnipose U-Nets through `Segmenter`. |
+| **Reliable checkpoint handling** | Tensor-based family detection, strict refined-head loading, hash-verified installation and versioned aliases with rollback history. |
+| **From inference to annotation** | Python API, command-line prediction and a napari mask editor, with compatibility for [Moma_cellPose](https://github.com/MinTTT/Moma_cellPose). |
 
-Requirements: Python >= 3.10, `cellpose>=4.2` (with `dinov3` for the DINOv3
-backbone), `torch`, `numpy`, `scipy`, `scikit-image`, `fastremap`,
-`numba`. The viewer needs `napari` + `magicgui` + a Qt binding
-(`pip install "omnishim[viewer]"`).
+## Benchmark
+
+**One cell model versus the bacterial baselines, measured the same way.** Every model below
+was re-predicted by `omnishim` on the same **277 mother-machine validation images**
+(2,085 annotated cells) and scored by one matcher, so the comparison no longer mixes
+scoring implementations. The omnishim row is the registered deep cell model, R005.
+
+![Mean average precision against the IoU threshold for five models. Omnishim deep (R005) and the two fine-tuned baselines stay near 0.9 up to an IoU of about 0.75; above that omnishim stays highest, reaching 0.787 at IoU 0.90 against 0.746 for fine-tuned Cellpose 3 and 0.719 for fine-tuned Omnipose. The published Cellpose 3 and Omnipose weights fall to 0.189 and 0.080 at IoU 0.90.](<docs/images/ap_by_iou.png>)
+
+| Model | Fine-tuned on this dataset | AP@0.50 | AP@0.75 | AP@0.90 | Mean AP | Split or partial | Missed |
+|---|:---:|---:|---:|---:|---:|---:|---:|
+| **omnishim deep — R005** | yes | **0.927** | 0.890 | **0.787** | **0.868** | **3.0 %** | 2.2 % |
+| Cellpose 3 `bact_phase` | yes | 0.921 | **0.893** | 0.746 | 0.853 | 3.1 % | 1.8 % |
+| Omnipose `bact_phase` | yes | 0.917 | 0.881 | 0.719 | 0.839 | 3.5 % | **0.1 %** |
+| Cellpose 3 `bact_phase`, published¹ | – | 0.740 | 0.695 | 0.189 | 0.541 | 4.3 % | 10.2 % |
+| Omnipose `bact_phase`, published¹ | – | 0.516 | 0.327 | 0.080 | 0.308 | 26.2 % | 3.5 % |
+
+**Reading the curve.** All three fine-tuned models agree to within a point up to IoU 0.75,
+where detection is what matters. They separate as the threshold tightens: at IoU 0.90
+omnishim is **+4.1 points** above fine-tuned Cellpose 3 and **+6.8 points** above fine-tuned
+Omnipose. The published bacterial weights collapse early, to 0.19 and 0.08 at IoU 0.90.
+
+¹ Published weights use their recorded validation-selected settings (Cellpose 3:
+`cellprob_threshold=-4`).
+
+### The advantage: long cells stay whole
+
+Long, filamentous bacteria are where segmentation usually fails, because a flow field with a
+single sink per cell cuts them in two.
+
+![Two long mother-machine cells, each shown as a horizontal strip with every predicted mask in its own colour. A, a 225-pixel cell: omnishim covers it with one mask, while fine-tuned Cellpose 3 and fine-tuned Omnipose each cut it into two pieces (red and yellow). B, a 255-pixel cell: omnishim and fine-tuned Omnipose each cover it with one mask, while fine-tuned Cellpose 3 produces no mask on it at all.](<docs/images/long_cell_examples.png>)
+
+Each predicted mask gets its own colour, so a cut cell shows up as two colours. Across all
+116 annotated cells of at least 80 px, omnishim keeps a cell whole where fine-tuned Cellpose 3
+splits or misses it **10** times (the reverse happens once), and where fine-tuned Omnipose
+fails **7** times (the reverse twice). The two cells shown are the longest of those cases, so
+they were picked for their outcome; they are not a random sample.
+
+The chart below generalises this. Each annotated cell is classified from its overlap with the
+prediction (split into ≥2 pieces, only partly covered, or missed entirely) and grouped by
+annotated length.
+
+![Two panels. Left, share of annotated cells that are split or only partly segmented, against cell length bins from 0-30 to 120+ pixels. All models rise with length; at 120+ pixels omnishim is 5.6 %, fine-tuned Cellpose 3 27.8 %, fine-tuned Omnipose 22.2 %, published Omnipose 61.1 % and published Cellpose 3 11.1 %. Right, share missed entirely; at 120+ pixels published Cellpose 3 loses 88.9 %, fine-tuned Cellpose 3 16.7 %, omnishim 5.6 % and fine-tuned Omnipose 0 %.](<docs/images/long_cells.png>)
+
+**For the longest annotated cells (≥120 px, n = 18):** omnishim split or lost **2** of them,
+fine-tuned Cellpose 3 **8**, fine-tuned Omnipose **4**, and the published Cellpose 3 weights
+**16**. In the 80–120 px band (n = 98) omnishim fragments 11.2 % of cells with no misses,
+against 13.3 % with one miss for fine-tuned Cellpose 3.
+
+**The trade-off, stated plainly.** omnishim is not better everywhere: it misses more of the
+smallest cells — 10.3 % of cells under 30 px, against 5.4 % for fine-tuned Cellpose 3 and
+0.5 % for fine-tuned Omnipose — and in the 60–80 px band it splits slightly more (18.8 %
+against 16.5 %). Its advantage is concentrated in the long cells and at strict overlap.
+
+> **Evidence scope:** validation images, reused for checkpoint selection, so scores are
+> optimistic estimates rather than held-out performance. One selected checkpoint per model,
+> no uncertainty intervals, one training run each. The rows differ in initialization,
+> training targets, loss and budget (100 epochs for omnishim, 300 for the baselines), so this
+> is not an architecture-only comparison. Baselines were re-predicted through omnishim's
+> native adapters, which are documented as not bit-identical to the original packages.
+
+<details>
+<summary><b>Method, settings and provenance</b></summary>
+
+- **Metric.** AP at an IoU threshold is `TP / (TP + FP + FN)` per image, averaged over the
+  271 images that contain cells. Mean AP averages AP@0.50, AP@0.75 and AP@0.90; the curve
+  above reports nine thresholds from 0.50 to 0.90. This is the Cellpose-style detection
+  score, **not COCO AP**.
+- **Cells.** Split: at least two predictions each cover ≥20 % of the annotated cell. Partial:
+  the largest overlap covers 20–70 % with ≥80 % purity. Missed: no prediction covers 20 %.
+  Rates are pooled over annotated cells, not image means.
+- **Inference.** One runtime, one matcher, diameter 30, flow threshold 0.4, minimum size 15,
+  probability threshold 0 for every model except the published Cellpose 3 (`-4`). Declared
+  deviation: the fine-tuned Cellpose 3 used its checkpoint's label-mean diameter in the
+  original study; here it uses 30 px like every model, so these numbers are a uniform
+  re-measurement, not a reproduction of the earlier tables.
+- **Population.** 277 images of the current annotation snapshot. The older 274-image
+  manifest cannot be scored end to end: nine of its files no longer exist on the lab storage.
+- **Reproduce.** Score tables in `docs/images/ap_by_threshold.csv` and
+  `docs/images/length_integrity.csv`; the figures come from
+  `python -I tools/make_readme_figures.py`.
+
+</details>
+
+### Agar-pad validation — the same R005 model
+
+| Validation fields | Annotated cells | AP@0.50 | AP@0.75 | AP@0.90 | Mean AP |
+|---:|---:|---:|---:|---:|---:|
+| 6 | 607 | 0.955 | 0.922 | 0.832 | **0.903** |
+
+The baselines were **not evaluated on agar pads**, so this is a capability result, not a
+cross-model comparison; it also comes from the earlier selection study, not from the uniform
+re-measurement above.
+
+<details>
+<summary><b>Selection, weights and limitations</b></summary>
+
+- R005 was trained for 100 epochs and selected from nine checkpoints by the equal-weight mean
+  of mother-machine and agar-pad validation mean AP. Each fine-tuned baseline used its own
+  package recipe for 300 epochs and selected one of 12 checkpoints.
+- The agar-pad estimate rests on six fields from one experiment and has no held-out test.
+- Group-disjoint splits are not experiment-disjoint, and annotation conventions changed
+  between rounds.
+- The [benchmark notes](<docs/BENCHMARK.md>) record identities, matcher, settings and
+  limitations; [R007 methods](<tests/model_training/dino_omnipose_cellseg_all/METHODS_DINO_OMNIPOSE_CELLSEG_ALL_R007.md>)
+  hold the protocol for the uniform re-measurement (local, not published).
+
+</details>
 
 ## Quick start
 
-```python
-from omnishim import Segmenter
+### 1. Install
 
-seg = Segmenter.from_checkpoint("sam_omnipose_dev_20260904_s20260904")
-out = seg.eval(image, diameter=30, flow_threshold=0.4, cellprob_threshold=0.0)
-masks = out.mask            # int32 label image, 0 = background
-aux = out.aux[0]            # reconstruction diagnostics: dist, bd, iscell, bounds
+```bash
+git clone https://github.com/MinTTT/omnishim.git
+cd omnishim
+python -m pip install -e .
+# DINOv3 backbone code (required for the recommended deep model):
+python -m pip install "git+https://github.com/facebookresearch/dinov3.git@6876159a11b4df116f30f667f8c9888617df0751"
+# Optional napari viewer:
+python -m pip install -e ".[viewer]"
 ```
 
-`Segmenter.from_checkpoint` reads the checkpoint and picks the encoder and decoder the
-weights were trained for: DINOv3 or SAM ViT-L backbone, Cellpose heat-flow or Omnipose
-Eikonal targets, tier-1 (3 output channels) or tier-2 (5 channels, adds `dist`/`bd`).
-It also loads native Cellpose 3 and Omnipose U-Nets, including fine-tuned weights:
+Requires **Python ≥ 3.10** and `cellpose>=4.2,<5`. Install the `dinov3` package
+when using DINOv3 backbones. Core dependencies are installed automatically;
+see [package metadata](<pyproject.toml>). The optional `[native]` extra adds
+Omnipose accelerators; built-in fallbacks are available.
 
-```python
-cp3 = Segmenter.from_checkpoint("baselines/cellpose3/bact_phase_cp3")
-omni = Segmenter.from_checkpoint("baselines/finetuned/omni_finetuned_r002_epoch250")
-masks = cp3.predict(image, diameter=30)   # native adapters are 2-D only
-```
+### 2. Register your weights
 
-Native inference is 2-D; 3-D and stitching raise a clear error. Model names are
-resolved against the catalog, and a missing absolute path is never retried as a
-basename elsewhere.
+**Research weights are not distributed through this repository or automatically downloaded.**
+Use a checkpoint you already have, or obtain one separately from the project maintainers.
+Register the containing folder:
 
-### Find the weights
-
-The catalog discovers checkpoints in `OMNISHIM_MODEL_DIRS` (`os.pathsep`-separated),
-then `~/.omnishim/config.toml`, then conventional folders such as `./CPModels`:
-
-```powershell
-$env:OMNISHIM_MODEL_DIRS = "G:\python_code\Moma_cellPose\CPModels"
-omnishim models add-dir "G:\python_code\Moma_cellPose\CPModels"   # persist it
+```bash
+omnishim models add-dir /path/to/CPModels
 omnishim models list --inspect
-omnishim info sam_omnipose_dev_20260904_s20260904
+omnishim models aliases --verify
 ```
 
-```text
-name                                          family     encoder            decoder            nout tier
-sam_omnipose_dev_20260904_s20260904           cellpose4  cellpose_sam       omnipose              3    1
-dino_omnipose_v3_20260912_s20260904           cellpose4  cellpose_dino_vitl omnipose              3    1
-dino_omnipose_t2_dev_20260905_...             cellpose4  cellpose_dino_vitl omnipose              5    3
-sam_cellpose_dev_20260904_...                 cellpose4  cellpose_sam       cellpose              3    -
-baselines/cellpose3/bact_phase_cp3           cellpose3       unet_cellpose3     cellpose3_native      3    -
-baselines/omnipose/bact_phase_omnitorch_0     omnipose        unet_omnipose      omnipose_native       4    -
-```
+The alias below must exist in your model folder. Without alias metadata, pass your
+checkpoint's full path instead. The [benchmark notes](<docs/BENCHMARK.md#which-model-is-featured>)
+pin the exact R005 filename and hash; see [model setup](<docs/MODELS.md#stable-aliases-and-updating-weights>).
 
-A checkpoint carrying an R004 refinement head (`refine.*` tensors) is
-reported as family `cellpose4_deep` and loaded by the `cellpose_dino_deep`
-encoder, which rebuilds the DeepRefiner skeleton from the key layout and loads
-every tensor strictly (no public DINOv3 file, no network). Its evaluation
-parameters are matched to the model (diameter 30, min_size 15) rather than the
-legacy channel defaults. See [docs/MODELS.md](docs/MODELS.md).
-
-Native baselines live up to three levels below the model root
-(`baselines/cellpose3/`, `baselines/omnipose/`, `baselines/finetuned/`). Their
-U-Net family comes from the checkpoint or an explicit name convention, never from
-file size. `omnishim models list --inspect` shows the exact metadata.
-
-See [docs/native_models.md](docs/native_models.md) for the complete family matrix,
-paths vs. catalog names, shared parameters and current parity limitations.
-
-## The encode/decode framework
-
-```text
-image -> [ encoder ] -> planes (flow_y, flow_x, cellprob [, dist, bd])
-                     -> [ decoder ] -> instance mask
-```
-
-Swap either half without touching the other:
+### 3. Segment
 
 ```python
+from cellpose import io
 from omnishim import Segmenter
 
-Segmenter.from_checkpoint(path, decoder="omnipose")   # Eikonal reconstruction
-Segmenter.from_checkpoint(path, decoder="cellpose")   # heat-flow dynamics
-Segmenter.from_checkpoint(path, encoder="cellpose_dino_vitl")
-Segmenter.from_checkpoint(path, nout=5)               # rebuild a tier-2 head
+image = io.imread("image.tif")
+seg = Segmenter.from_checkpoint("dino_omnipose_cell_deep")
+out = seg.eval(
+    image, diameter=30, cellprob_threshold=0.0,
+    flow_threshold=0.4, min_size=15,
+)
+masks = out.mask  # integer instance labels; 0 = background
+seg.release()
 ```
 
-List what is registered:
+Or from the terminal:
 
-```powershell
-omnishim encoders
-omnishim decoders
+```bash
+omnishim predict image.tif -m dino_omnipose_cell_deep --diameter 30 -o image_masks.tif
+# Add --cpu to run without CUDA.
 ```
 
-### Adding an encoder
+CUDA is used when available. `--gpu` is a legacy boolean (`1` = CUDA, `0` = CPU),
+not a device index; select a physical GPU with `CUDA_VISIBLE_DEVICES`.
 
-```python
-from omnishim.core.registry import encoders
-from omnishim.encoders.base import Encoder
+## The framework
 
-@encoders.register("my_backbone", family="cellpose", backbone="sam_vitl")
-class MyEncoder(Encoder):
-    bsize = 256
-
-    def build(self):
-        net = MyNet(nout=self.nout)
-        return net.to(self.device)
+```text
+Image → Encoder + learned head → Flow / foreground planes → Mask decoder → Instances
 ```
 
-`split_output()` defaults to the Cellpose-4 layout (`[-3:-1]` = flows,
-`[-1]` = cellprob, `[0:2]` = bd/dist for nout >= 5); override it if your network
-orders channels differently.
+The recommended deep model uses the following paths:
 
-### Adding a decoder
+![Architecture of the omnishim deep cell model: a DINOv3 ViT-L/16 encoder with feature taps at blocks 6, 12, 18 and 24 feeding a four-projection refiner with a 128-channel residual body, combined with a tile head into flow and foreground planes, then reconstructed by the Omnipose Eikonal decoder into int32 instance masks.](<docs/images/architecture.png>)
 
-```python
-from omnishim.core.registry import decoders
-from omnishim.decoders.base import Decoder
+**The learned refiner is part of the encoder's image-to-planes path.** The mask decoder
+is a separate reconstruction algorithm. Automatic loading follows the checkpoint's
+family and reconstruction metadata; explicit overrides are for compatible experiments,
+not a guarantee that arbitrary encoder/decoder pairs will work.
 
-@decoders.register("watershed", family="omnipose", tiers=(1,))
-class WatershedDecoder(Decoder):
-    def reconstruct(self, planes, ctx):   # planes: flows/cellprob/[dist,bd]
-        ...                               # ctx: thresholds, niter, sizes, device
-        return DecoderOutput(masks=masks)
-```
+| Encoders | Mask decoders |
+|---|---|
+| Refined DINOv3: deep and shallow | Omnipose Eikonal reconstruction |
+| Cellpose 4: SAM, DINOv3 ViT-L / ViT-B | Cellpose heat-flow dynamics |
+| Native Cellpose 3 / Omnipose U-Nets | Native reconstruction adapters |
 
-Third-party packages can also expose components through the `omnishim.encoders` and
-`omnishim.decoders` entry-point groups (entry-point name = component name).
+Native adapters are **2-D only**; unsupported 3-D or stitching requests fail explicitly.
+Details and extension contracts are in [the architecture guide](<docs/ARCHITECTURE.md>)
+and [native model guide](<docs/native_models.md>).
 
 ## Viewer
 
-![The omnishim napari viewer with dino_omnipose_v3 masks on a 2048 x 2048 agar-pad image](docs/images/viewer.png)
+![omnishim's napari viewer displaying an agar-pad image and instance masks from a DINOv3 + Omnipose model. This screenshot illustrates the interface, not the R005 benchmark.](<docs/images/viewer.png>)
 
-*`dino_omnipose_v3` (DINOv3 encoder + Omnipose decoder) on an agar-pad image: 100 objects in about 3 s on GPU.*
-
-```powershell
-omnishim-viewer --images-dir G:\path\to\images --models-dir G:\path\to\CPModels
-# or
-omnishim viewer
+```bash
+omnishim-viewer --images-dir path/to/images --models-dir path/to/CPModels --model dino_omnipose_cell_deep
 ```
 
-A napari application: browse an image folder, edit masks with the paint tool, save
-them as `<stem>_masks.tif`, and segment the current image with any checkpoint in the
-catalog. The engine selector offers `Auto`, `cellpose`, `omnipose`,
-`cellpose3_native` and `omnipose_native`; Auto follows checkpoint metadata. Load and
-inference failures are shown instead of silently swapping in another model.
+Browse images, run a catalogued model, paint or correct masks, and save labels as
+`<stem>_masks.tif`. **Auto** follows checkpoint metadata; loading and inference errors
+are shown rather than silently substituting another model.
 
-`--model NAME_OR_PATH` preselects a catalog entry or an external checkpoint, and
-`--diameter`, `--cellprob-threshold`, `--flow-threshold` and `--niter` set the
-shared inference parameters (`--niter 0` = automatic). Keys: `n` new mask, `r` run
-model, `s` save, arrow keys browse.
+**Shortcuts:** `r` run · `n` new mask · `s` save · arrow keys browse.
 
-## Command line
+<details>
+<summary><b>More command-line tools</b></summary>
 
 ```text
-omnishim models list [--dir DIR] [--inspect] [--json]
-omnishim models add-dir DIR
-omnishim models dirs
 omnishim info CHECKPOINT
-omnishim encoders | decoders
-omnishim predict IMAGE -m MODEL [-o mask.tif] [--decoder auto|omnipose|cellpose]
-                 [--diameter D] [--cellprob-threshold T] [--flow-threshold T] [--niter N] [--cpu]
-omnishim viewer [--images-dir DIR] [--models-dir DIR] [--model NAME] [--engine ENGINE]
-omnishim data manifest DIR -o all.csv [--split 0.8 0.1 0.1] [--hash]
+omnishim encoders
+omnishim decoders
+omnishim models install SOURCE --name NAME --dir DIR --sha256 HEX --card CARD.json
+omnishim data manifest DIR -o all.csv --hash
 omnishim data verify MANIFEST
-omnishim train --family FAMILY --train SOURCE --out DIR [--weights W] [--valid SOURCE]
 omnishim train --list-families
+omnishim train --family FAMILY --train SOURCE --out DIR --valid SOURCE
 omnishim select RUN_DIR --valid SOURCE
 ```
 
-`omnishim --help` and each subcommand's `--help` describe the choices. Errors are
-reported without a traceback and with a nonzero exit status. `--gpu` on `predict`
-is a historical boolean (`1` = CUDA, `0` = CPU), not a device index; use
-`CUDA_VISIBLE_DEVICES` to choose a physical GPU.
+Use `omnishim --help` or a subcommand's `--help` for options. Versioned weights are
+immutable; changing an alias is a separate, deliberate operation with a recorded reason.
+For reproducible experiments, pin the versioned checkpoint rather than a moving alias.
 
-## Using it from Moma_cellPose
-
-The package keeps the vendored import surface, so Moma_cellPose code that does
-`from omnishim.models import OmniCellposeModel` or
-`from omnishim.flows import masks_to_flows` resolves against the installed package.
-`omnishim.compat.MoMaCellposeEngine` additionally reproduces the model-management half
-of `MoMa_CPM` (`load_models` / `release_models` / `eval_images` /
-`describe_models`). See [docs/MOMA_COMPAT.md](docs/MOMA_COMPAT.md).
-
-Note: a local `omnishim/` folder inside the Moma_cellPose repository shadows the
-installed package while you run from that repository root - that is normal Python
-path order, not a bug.
+</details>
 
 ## Documentation
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - module map, data flow, design notes
-- [docs/MODELS.md](docs/MODELS.md) - checkpoint format, catalog, which weights do what
-- [docs/MOMA_COMPAT.md](docs/MOMA_COMPAT.md) - drop-in usage inside Moma_cellPose
-- [docs/PORT_SPEC.md](docs/PORT_SPEC.md) - the internal interface contract the port was built against
-- [docs/native_models.md](docs/native_models.md) - native CP3/Omnipose and CP4 usage, training CLI, verification and limitations
+| Guide | Start here for… |
+|---|---|
+| [Models](<docs/MODELS.md>) | Weight discovery, checkpoint formats, aliases and release records |
+| [Benchmark notes](<docs/BENCHMARK.md>) | Comparison provenance, settings and scientific limitations |
+| [Architecture](<docs/ARCHITECTURE.md>) | Component contracts and encoder/decoder extension points |
+| [Native models](<docs/native_models.md>) | Cellpose 3 / Omnipose adapters, training and parity limits |
+| [Moma compatibility](<docs/MOMA_COMPAT.md>) | Drop-in integration with the mother-machine pipeline |
+| [Channel integration](<docs/CHANNEL_DEEP_INTEGRATION.md>) | Deep channel / side-groove model integration |
 
-## Tests
+omnishim was extracted from [Moma_cellPose](https://github.com/MinTTT/Moma_cellPose)
+and retains its legacy module imports. A local vendored `omnishim/` in that project
+can shadow the installed package; see [compatibility notes](<docs/MOMA_COMPAT.md>).
 
-```powershell
-cd G:\python_code\omnishim
-G:\miniconda3\envs\Moma_cellpose\python.exe -m pytest tests -q
-# real checkpoints (slow, GPU or CPU):
-$env:OMNISHIM_MODEL_DIRS = "G:\python_code\Moma_cellPose\CPModels"
-G:\miniconda3\envs\Moma_cellpose\python.exe -m pytest tests -q -m weights
-# headless native/CP4 viewer inference matrix (defaults to CPU):
-G:\miniconda3\envs\Moma_cellpose\python.exe -m pytest tests/integration/test_native_viewer.py -q -s
+<details>
+<summary><b>Development and tests</b></summary>
+
+The local pytest suite is not included in the public checkout. Where it is available:
+
+```bash
+python -m pytest tests -q
+python -m pytest tests -q -m weights  # requires configured real checkpoints
 ```
 
-Markers: `slow`, `gpu`, `weights` (needs `OMNISHIM_MODEL_DIRS`),
-`viewer` (needs napari). The default selection is CPU-only and offline.
+The default suite is CPU-only and offline. Additional markers: `slow`, `gpu`,
+`weights`, `viewer`. The documentation chart generator requires Matplotlib and runs
+without loading models: `python -I tools/make_readme_figure.py`.
 
-## Credits and license
+</details>
 
-BSD 3-Clause. The Eikonal flow machinery is adapted from
-[Omnipose](https://github.com/kevinjohncutler/omnipose) (Kevin J. Cutler and
-contributors). Networks, tile inference, checkpoint format and the model zoo come
-from [Cellpose](https://github.com/MouseLand/cellpose) (Stringer et al.), with the
-DINOv3 backbone from Meta AI.
+## Credits & license
+
+omnishim is [BSD 3-Clause licensed](<LICENSE>). It builds on
+[Cellpose](https://github.com/MouseLand/cellpose),
+[Omnipose](https://github.com/kevinjohncutler/omnipose) and
+[Meta's DINOv3](https://github.com/facebookresearch/dinov3).
+Vendored sources retain their [upstream licenses](<src/omnishim/native/LICENSES/>);
+model weights and backbones may have separate license terms.

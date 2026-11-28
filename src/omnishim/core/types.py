@@ -20,8 +20,19 @@ BACKBONES = ("sam_vitl", "sam_vitb", "dino_vitl", "dino_vitb", "unet")
 #: stock cellpose load silently drops the refinement head.
 DEEP_FAMILY = "cellpose4_deep"
 
+#: ModelInfo.family of a Cellpose-4 CPDINO carrying the R003/R004 shallow
+#: refiner ("finetune_refine" arm: one final-block token map, 48 channels,
+#: refine.token_proj.* tensors). Same rules as DEEP_FAMILY: detected from the
+#: state-dict keys only, loaded by its own encoder (cellpose_dino_shallow).
+SHALLOW_FAMILY = "cellpose4_shallow"
+
+#: Families whose forward pass contains a trained refine.* head. A tolerant
+#: (strict=False) loader would drop that head, so these always go through
+#: omnishim's strict refined loaders.
+REFINED_FAMILIES = (DEEP_FAMILY, SHALLOW_FAMILY)
+
 #: Families served by the Cellpose-4 encoder/decoder split of omnishim.
-CELLPOSE4_FAMILIES = ("cellpose4", DEEP_FAMILY)
+CELLPOSE4_FAMILIES = ("cellpose4", DEEP_FAMILY, SHALLOW_FAMILY)
 
 
 @dataclass(frozen=True)
@@ -35,7 +46,7 @@ class ModelInfo:
 
     path: str
     name: str = ""
-    family: Optional[str] = None      # "cellpose4" | "cellpose4_deep" | "cellpose3" | "omnipose" | "legacy_cellpose3" | "unknown"
+    family: Optional[str] = None      # "cellpose4" | "cellpose4_deep" | "cellpose4_shallow" | "cellpose3" | "omnipose" | "legacy_cellpose3" | "unknown"
     backbone: Optional[str] = None    # "sam_vitl" | "dino_vitl" | "unet" | ...
     nout: Optional[int] = None        # 3 (tier 1), 5 (tier 2), ...
     tier: Optional[int] = None        # omnipose tier = nout - 2 (1 for nout=3)

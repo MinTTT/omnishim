@@ -13,6 +13,8 @@ _scratch/
 # ---------------------------------------------------------------------------
 # Server / machine-specific configuration and secrets -- never commit
 # ---------------------------------------------------------------------------
+# deployment hosts, paths and GPUs (see AGENTS.md "Deploying to the training server")
+.server.config
 .env
 .env.*
 *.env

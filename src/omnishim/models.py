@@ -35,12 +35,16 @@ from .checkpoints import (  # re-exported for backward compatibility
     DEEP_ENCODER,
     DEEP_FAMILY,
     OMNI_MARKER_KEY,
+    REFINED_ENCODERS,
+    SHALLOW_ENCODER,
+    SHALLOW_FAMILY,
     build_net,
     detect_checkpoint,
     encoder_key_for_backbone,
     inspect_checkpoint,
     is_deep_checkpoint,
     load_backbone_into_net,
+    refined_family_of_checkpoint,
     resolve_model_path,
     tag_checkpoint,
 )
@@ -50,6 +54,9 @@ from .core.types import CELLPOSE4_FAMILIES, TIER2_CHANNELS
 from .decoders.base import ReconstructContext, slice_planes, tier_for_nout
 
 logger = logging.getLogger("omnishim.models")
+
+#: Encoder registry key -> refined family it loads.
+_REFINED_FAMILY_BY_ENCODER = {encoder: family for family, encoder in REFINED_ENCODERS.items()}
 
 
 def _resolve_encoder(encoder: Any, *, nout: int, device: Any,
@@ -102,20 +109,31 @@ def _encoder_canonical(spec: Any) -> str:
         return name
 
 
-def _is_deep_request(pretrained_model: Any, encoder: Any) -> bool:
-    """True when this model is the DeepRefiner family (encoder spec or tensor keys).
+def _refined_request(pretrained_model: Any, encoder: Any) -> Optional[str]:
+    """Encoder key of the refined family this model needs, or None for a plain net.
 
-    Decided from the requested encoder, or from the checkpoint's refine.* keys;
-    never from the file name.
+    Decided from the requested encoder, or from the checkpoint's refine.* keys
+    (deep: refine.token_projs/fuse, shallow: refine.token_proj); never from the
+    file name. When a refined encoder was requested explicitly but the tensors
+    name the other family, the checkpoint's family wins here and _init_deep
+    rejects the mismatch with a clear message.
     """
-    if _encoder_canonical(encoder) == DEEP_ENCODER:
-        return True
-    if not isinstance(pretrained_model, (str, os.PathLike)):
-        return False
-    path = os.fspath(pretrained_model)
-    if not os.path.isfile(path):
-        return False
-    return is_deep_checkpoint(path)
+    family = None
+    if isinstance(pretrained_model, (str, os.PathLike)):
+        path = os.fspath(pretrained_model)
+        if os.path.isfile(path):
+            family = refined_family_of_checkpoint(path)
+    if family is not None:
+        return REFINED_ENCODERS[family]
+    canonical = _encoder_canonical(encoder)
+    if canonical in _REFINED_FAMILY_BY_ENCODER:
+        return canonical
+    return None
+
+
+def _is_deep_request(pretrained_model: Any, encoder: Any) -> bool:
+    """True when this model is a refined family (historical name, deep or shallow)."""
+    return _refined_request(pretrained_model, encoder) is not None
 
 
 class OmniCellposeModel(models.CellposeModel):
@@ -163,11 +181,13 @@ class OmniCellposeModel(models.CellposeModel):
         self.last_omni_aux: List[Dict[str, Any]] = []
         self._rebuilt_net = False
 
-        if _is_deep_request(pretrained_model, encoder):
+        refined_encoder = _refined_request(pretrained_model, encoder)
+        if refined_encoder is not None:
             self._init_deep(gpu=gpu, pretrained_model=pretrained_model, nout=nout,
                             backbone_model=backbone_model, omni_params=omni_params,
                             device=device, use_bfloat16=use_bfloat16,
-                            decoder=decoder, encoder=encoder)
+                            decoder=decoder, encoder=encoder,
+                            refined_encoder=refined_encoder)
             return
 
         rebuild = bool(encoder is not None) or nout != 3
@@ -210,8 +230,9 @@ class OmniCellposeModel(models.CellposeModel):
     # ------------------------------------------------------------------
     def _init_deep(self, *, gpu: bool, pretrained_model: Any, nout: int,
                    backbone_model: Optional[str], omni_params: Optional[Dict[str, Any]],
-                   device: Any, use_bfloat16: bool, decoder: Any, encoder: Any) -> None:
-        """Build the DeepRefiner family without cellpose's placeholder network.
+                   device: Any, use_bfloat16: bool, decoder: Any, encoder: Any,
+                   refined_encoder: str = DEEP_ENCODER) -> None:
+        """Build a refined family (deep or shallow) without cellpose's placeholder.
 
         The parent constructor would build a nout=3 CPDINO (a 1.2 GB download for
         a zoo name) and load the checkpoint with strict=False, silently dropping
@@ -221,14 +242,16 @@ class OmniCellposeModel(models.CellposeModel):
         """
         from cellpose.core import assign_device
 
+        family = _REFINED_FAMILY_BY_ENCODER.get(refined_encoder, DEEP_FAMILY)
+        label = "shallow refiner" if family == SHALLOW_FAMILY else "DeepRefiner"
         if int(nout) != 3:
-            raise ValueError(f"the DeepRefiner family predicts 3 planes; got nout={nout}")
+            raise ValueError(f"the {label} family predicts 3 planes; got nout={nout}")
         if backbone_model is not None:
-            raise ValueError("the DeepRefiner family carries its whole network in the "
+            raise ValueError(f"the {label} family carries its whole network in the "
                              "checkpoint; backbone_model is not supported")
         canonical = _encoder_canonical(encoder)
-        if encoder is not None and canonical != DEEP_ENCODER:
-            raise ValueError(f"a DeepRefiner checkpoint needs encoder {DEEP_ENCODER!r}, "
+        if encoder is not None and canonical != refined_encoder:
+            raise ValueError(f"a {label} checkpoint needs encoder {refined_encoder!r}, "
                              f"got {encoder!r}")
         path = os.fspath(pretrained_model)
 
@@ -244,13 +267,13 @@ class OmniCellposeModel(models.CellposeModel):
         self.backbone = "dino_vitl"      # cellpose picks the 384 inference tile
         self.nout = 3
         self.tier = tier_for_nout(3)
-        self.encoder = _resolve_encoder(DEEP_ENCODER, nout=3, device=self.device,
+        self.encoder = _resolve_encoder(refined_encoder, nout=3, device=self.device,
                                         use_bfloat16=use_bfloat16, backbone="dino_vitl")
         self.decoder = _resolve_decoder(decoder, nout=3, params=omni_params)
         self.omni_params = self.decoder.params
         self.net, skipped = self.encoder.construct(init_from=path)
-        if skipped:  # the deep encoder never skips a tensor
-            raise RuntimeError(f"deep checkpoint load skipped tensors: {skipped[:5]}")
+        if skipped:  # the refined encoders never skip a tensor
+            raise RuntimeError(f"{label} checkpoint load skipped tensors: {skipped[:5]}")
         self._rebuilt_net = True
 
     # ------------------------------------------------------------------
@@ -382,10 +405,11 @@ class OmniCellposeModel(models.CellposeModel):
     # ------------------------------------------------------------------
     def describe(self) -> Dict[str, Any]:
         """Provenance of the loaded model (for logs and the GUI)."""
-        deep = self.encoder.name == DEEP_ENCODER
+        refined_family = _REFINED_FAMILY_BY_ENCODER.get(str(self.encoder.name))
+        deep = refined_family is not None
         return {
             "class": type(self).__name__,
-            "family": DEEP_FAMILY if deep else "cellpose4",
+            "family": refined_family or "cellpose4",
             "pretrained_model": str(self.pretrained_model),
             "nout": self.nout,
             "tier": self.tier,
@@ -404,7 +428,7 @@ class OmniCellposeModel(models.CellposeModel):
 
 __all__ = [
     "CELLPOSE4_FAMILIES", "CP_NEW_API", "DEEP_ENCODER", "DEEP_FAMILY", "OMNI_MARKER_KEY",
-    "TIER2_CHANNELS", "OmniCellposeModel",
+    "SHALLOW_ENCODER", "SHALLOW_FAMILY", "TIER2_CHANNELS", "OmniCellposeModel",
     "build_net", "detect_checkpoint", "encoder_key_for_backbone",
     "inspect_checkpoint", "is_deep_checkpoint", "load_backbone_into_net",
     "resolve_model_path", "tag_checkpoint",
